@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<root>
+
+    <checkcontainer>
+        <check_group name="Dailies">
+<!--            <check type="gen" name="check_dcc_rv"/>-->
+<!--            <check type="gen" name="version_name"/>-->
+<!--            <check type="gen" name="version_up_going"/>-->
+<!--            <check type="gen" name="check_selected_preview"/>-->
+<!--            <check type="gen" name="check_status"/>-->
+<!--            <check type="gen" name="check_publish_root"/>-->
+        </check_group>
+
+        <check_group name="Publish">
+<!--            <check type="maya_gen" name="check_work_file"/>-->
+<!--            <check type="maya_gen" name="generic_check"/>-->
+<!--            <check type="maya_gen" name="check_reference_node"/>-->
+<!--            <check type="maya_gen" name="check_hierarchy_main"/>-->
+<!--            <check type="rig" name="check_picker"/>-->
+<!--            <check type="rig" name="check_rig_hierarchy"/>-->
+<!--            <check type="maya_gen" name="check_non_unique_dag"/>-->
+<!--            <check type="maya_gen" name="no_name_space"/>-->
+<!--            <check type="mod" name="check_instanced_node"/>-->
+<!--            <check type="rig" name="io_mesh_name"/>-->
+<!--            <check type="mod" name="check_empty_meshes_and_lamina_faces"/>-->
+<!--            <check type="mod" name="check_mesh"/>-->
+<!--            <check type="rig" name="check_ctrl_name"/>-->
+<!--            <check type="rig" name="check_ctrl_name_changes"/>-->
+<!--            <check type="rig" name="check_inconsistent_movement"/>-->
+<!--            <check type="rig" name="check_control_values"/>-->
+<!--            <check type="rig" name="check_ctrl_key_frames"/>-->
+<!--            <check type="rig" name="check_visibility_display_type"/>-->
+<!--            <check type="rig" name="check_texture_files"/>-->
+<!--            <check type="maya_gen" name="check_display_layers"/>-->
+<!--            <check type="maya_gen" name="check_anim_layers"/>-->
+<!--            <check type="maya_gen" name="check_display_override"/>-->
+<!--            <check type="maya_gen" name="check_texture_path_locked"/>-->
+<!--            <check type="maya_gen" name="check_facesets"/>-->
+<!--            <check type="maya_gen" name="check_jnts_attrs"/>-->
+        </check_group>
+    </checkcontainer>
+
+    <processcontainer>
+<!--        <process type="maya_gen" name="save_scene" mode="Publish"/>-->
+<!--        <process type="rig" name="unlock_dag_nodes" mode="Publish"/>-->
+<!--        <process type="maya_gen" name="clean_scene" mode="Publish"/>-->
+<!--        <process type="maya_gen" name="clean_asset_scene" mode="Publish"/>-->
+<!--        <process type="rig" name="cleanup_rig_file" mode="Publish"/>-->
+<!--        <process type="maya_gen" name="maya_version_attr" mode="Publish"/>-->
+<!--        <process type="gen" name="create_v_dir" mode="Dailies"/>-->
+<!--        <process type="gen" name="copy_preview_to_v_dir" mode="Dailies"/>-->
+<!--        <process type="maya_gen" name="copy_preview_imgs" mode="Dailies"/>-->
+<!--        <process type="maya_gen" name="copy_asset_images" mode="Publish"/>-->
+<!--        <process type="maya_gen" name="asset_mesh_xml" mode="Publish"/>-->
+<!--        <process type="rig" name="export_ctrl_info" mode="Publish"/>-->
+<!--        <process type="maya_gen" name="export_asset_ma" mode="Publish"/>-->
+<!--        <process type="maya_gen" name="copy_dna" mode="Publish"/>-->
+<!--        <process type="maya_gen" name="export_cms" mode="Publish"/>-->
+<!--        <process type="rig" name="export_preview_data" mode="Publish"/>-->
+<!--        <process type="maya_gen" name="export_rig_fbx" mode="Publish"/>-->
+<!--        <process type="rig" name="upload_picker_files" mode="Publish"/>-->
+<!--        <process type="rig" name="export_rigging_usd" mode="Publish"/>-->
+<!--        <process type="gen" name="create_manifest_file" mode="Publish"/>-->
+<!--        <process type="gen" name="lock_v_dir" mode="Dailies"/>-->
+<!--        <process type="gen" name="create_sg_version" mode="Dailies"/>-->
+<!--        <process type="gen" name="sym_link_no_num_version" mode="Publish"/>-->
+    </processcontainer>
+
+</root>

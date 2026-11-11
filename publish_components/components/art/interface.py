@@ -57,7 +57,7 @@ class FileListWidget(QtWidgets.QListWidget):
         self.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
         self.customContextMenuRequested.connect(self.on_context_menu)
 
-        self.placeholder_text = "拖入拖出，或者点击左侧按钮" if single_mode else (
+        self.placeholder_text = "拖入/拖出文件，或者点击右侧按钮" if self.single_mode else (
             "其他文件包括: .bmp、 .jpg、 .png 等文件\n\n"
             "添加:  方法1. 选中文件拖入  方法2. 点击 [添加其他文件] \n"
             "移除:  方法1. 选中目标拖出  方法2. 选中文件右键后点击 [移除选中项] "
@@ -65,8 +65,6 @@ class FileListWidget(QtWidgets.QListWidget):
 
     def paintEvent(self, event):
         super().paintEvent(event)
-        if self.single_mode:
-            return
 
         if self.count() > 0:
             return
@@ -312,7 +310,7 @@ class FileListWidget(QtWidgets.QListWidget):
         self.remove_files(file_paths)
 
 
-class RigWidget(QtWidgets.QWidget):
+class ArtWidget(QtWidgets.QWidget):
     def __init__(self, input_form, parent=None):
         super().__init__(parent)
         self.input_form = input_form
@@ -328,8 +326,8 @@ class RigWidget(QtWidgets.QWidget):
         self.main_art_line = FileListWidget(single_mode=True)
         self.main_art_line.setFixedHeight(35)
         main_art_layout = QtWidgets.QHBoxLayout()
-        main_art_layout.addWidget(self.select_main_art_btn)
         main_art_layout.addWidget(self.main_art_line)
+        main_art_layout.addWidget(self.select_main_art_btn)
         self.main_art_widget.setLayout(main_art_layout)
         main_layout.addWidget(self.main_art_widget)
 
@@ -413,7 +411,7 @@ class CompInterface(InterFace):
         pass
 
     def init_ui(self, parent: QtWidgets.QWidget):
-        rig_widget = RigWidget(self.input_form)
+        rig_widget = ArtWidget(self.input_form)
         publish_layout = QtWidgets.QVBoxLayout(parent.files_group)
         publish_layout.setContentsMargins(0, 0, 0, 0)
         publish_layout.addWidget(rig_widget)

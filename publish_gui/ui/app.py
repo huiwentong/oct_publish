@@ -4,7 +4,7 @@ Main publish window – orchestrates all wizard pages via QStackedWidget.
 import traceback
 
 from qtpy.QtWidgets import (
-    QMainWindow, QWidget, QVBoxLayout, QStackedWidget, QMessageBox, QDialog
+    QMainWindow, QWidget, QVBoxLayout, QStackedWidget, QMessageBox, QDialog, QApplication
 )
 from qtpy.QtCore import Qt, QSize, QThread, Signal, QObject #type:ignore
 from qtpy.QtGui import QIcon
@@ -148,7 +148,9 @@ class MainWindow(QDialog):
 
         # --- Page 6: Publish Progress ---
         self._progress_page = PublishProgressPage()
-        self._progress_page.done.connect(lambda: self._go_to_page(0))
+        # 为了避免控件不刷新的bug，在这里临时先将 done 指向退出窗口
+        # self._progress_page.done.connect(lambda: self._go_to_page(0))
+        self._progress_page.done.connect(self.close)
         self._progress_page.all_success.connect(self.notify_pp)
         self._stack.addWidget(self._progress_page)
 

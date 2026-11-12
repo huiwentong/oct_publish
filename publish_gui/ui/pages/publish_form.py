@@ -984,14 +984,18 @@ class PublishFormPage(QWidget):
         if len(self._comment_edit.toPlainText()) < 15:
             QtWidgets.QMessageBox.warning(self, '警告', '注释需要不少于15字，请详细完善注释内容')
             return False
-        
-        cli.form_init(
-            publish_tag_id=self._tag_combo.currentData(Qt.ItemDataRole.UserRole)['id'],
-            comment=self._comment_edit.toPlainText(),
-            preview_paths = [item['path'] for item in self._preview_items],
-            notify = [id for id in self._notified_people.values()],
-            version_num=num
-        )
+        try:
+            cli.form_init(
+                publish_tag_id=self._tag_combo.currentData(Qt.ItemDataRole.UserRole)['id'],
+                comment=self._comment_edit.toPlainText(),
+                preview_paths = [item['path'] for item in self._preview_items],
+                notify = [id for id in self._notified_people.values()],
+                version_num=num
+            )
+        except Exception as e:
+            print(e)
+            QtWidgets.QMessageBox.warning(self, '警告', '缺少提交文件，无法提交!')
+            return False
         return True
         
 

@@ -57,7 +57,7 @@ class FileListWidget(QtWidgets.QListWidget):
         self.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
         self.customContextMenuRequested.connect(self.on_context_menu)
 
-        self.placeholder_text = "拖入拖出，或者点击左侧按钮" if single_mode else (
+        self.placeholder_text = "拖入/拖出文件，或者点击右侧按钮" if self.single_mode else (
             "其他文件包括: .bmp、 .jpg、 .png 等文件\n\n"
             "添加:  方法1. 选中文件拖入  方法2. 点击 [添加其他文件] \n"
             "移除:  方法1. 选中目标拖出  方法2. 选中文件右键后点击 [移除选中项] "
@@ -65,8 +65,6 @@ class FileListWidget(QtWidgets.QListWidget):
 
     def paintEvent(self, event):
         super().paintEvent(event)
-        if self.single_mode:
-            return
 
         if self.count() > 0:
             return
@@ -121,10 +119,14 @@ class FileListWidget(QtWidgets.QListWidget):
         return result
 
     def add_files(self, file_paths: list):
-        if self.single_mode:
-            self.clear()
+
         current_files = {os.path.normcase(os.path.normpath(path)) for path in self.get_files()}
         changed = False
+
+        if self.single_mode:
+            self.clear()
+            file_paths = [file_paths[0]]
+
         for file_path in file_paths:
             if not file_path:
                 continue
@@ -142,9 +144,6 @@ class FileListWidget(QtWidgets.QListWidget):
             current_files.add(normalized_path)
             changed = True
 
-            if self.single_mode:
-                break
-
         if changed:
             self.sort_items()
             self.refresh_item_names()
@@ -157,6 +156,7 @@ class FileListWidget(QtWidgets.QListWidget):
                 item = self.item(index)
                 file_path = item.data(QtCore.Qt.UserRole)
                 item.setText(file_path)
+                item.setToolTip(file_path)
             return
 
         for index in range(self.count()):
@@ -312,7 +312,7 @@ class FileListWidget(QtWidgets.QListWidget):
         self.remove_files(file_paths)
 
 
-class RigWidget(QtWidgets.QWidget):
+class ArtWidget(QtWidgets.QWidget):
     def __init__(self, input_form, parent=None):
         super().__init__(parent)
         self.input_form = input_form
@@ -328,8 +328,8 @@ class RigWidget(QtWidgets.QWidget):
         self.main_art_line = FileListWidget(single_mode=True)
         self.main_art_line.setFixedHeight(35)
         main_art_layout = QtWidgets.QHBoxLayout()
-        main_art_layout.addWidget(self.select_main_art_btn)
         main_art_layout.addWidget(self.main_art_line)
+        main_art_layout.addWidget(self.select_main_art_btn)
         self.main_art_widget.setLayout(main_art_layout)
         main_layout.addWidget(self.main_art_widget)
 
@@ -354,6 +354,7 @@ class RigWidget(QtWidgets.QWidget):
     def do_connections(self):
         self.select_main_art_btn.clicked.connect(self.on_pick_workfile)
         self.select_other_btn.clicked.connect(self.on_pick_other_files)
+        self.main_art_line.filesChanged.connect(self.on_main_art_line_changed)
         self.other_list.filesChanged.connect(self.on_other_files_changed)
 
     def on_pick_workfile(self):
@@ -368,8 +369,9 @@ class RigWidget(QtWidgets.QWidget):
         )
 
         if file_paths:
-            self.other_list.add_files([f.replace('\\', '/') for f in file_paths])
-            self.input_form.update({"main_art_file": file_paths[0]})
+            main_file = file_paths[0].replace('\\', '/')
+            self.main_art_line.add_files([main_file])
+            self.input_form['main_art_file'] = main_file
 
     def on_pick_other_files(self):
         """
@@ -387,8 +389,10 @@ class RigWidget(QtWidgets.QWidget):
         )
 
         if file_paths:
-            self.main_art_line.add_files([f.replace('\\', '/') for f in file_paths[0]])
             self.other_list.add_files([f.replace('\\', '/') for f in file_paths])
+
+    def on_main_art_line_changed(self, file_paths):
+        self.input_form["main_art_file"] = [f.replace('\\', '/') for f in file_paths]
 
     def on_other_files_changed(self, file_paths):
         self.input_form["other_art_files"] = [f.replace('\\', '/') for f in file_paths]
@@ -413,7 +417,7 @@ class CompInterface(InterFace):
         pass
 
     def init_ui(self, parent: QtWidgets.QWidget):
-        rig_widget = RigWidget(self.input_form)
+        rig_widget = ArtWidget(self.input_form)
         publish_layout = QtWidgets.QVBoxLayout(parent.files_group)
         publish_layout.setContentsMargins(0, 0, 0, 0)
         publish_layout.addWidget(rig_widget)

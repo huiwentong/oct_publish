@@ -71,8 +71,8 @@ def has_extremely_short_edge(m, limit=0.000010):
     try:
         pm.select(m, replace=True)
         pm.polySelectConstraint(mode=3, type=0x8000, length=True, lengthbound=(0, limit))
-        result = mel_eval('expandedSelection -depth 1 -expansionType "DG"')
-        return bool(result)
+        # 约束后选择即为极短边，没有时为空；不能用 expandedSelection，空选择会直接报错
+        return bool(pm.ls(selection=True))
     finally:
         disable_poly_select_constraint()
         clear_selection()

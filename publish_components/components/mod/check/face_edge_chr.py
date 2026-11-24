@@ -17,7 +17,7 @@ def main(submit_data:dict, process_data:dict, parent_widget=None, logger=None):
             n_geo = process_data.get('geo', '|Root_grp|Geo_grp')
             n_geo = pm.PyNode(n_geo)
 
-            l_meshes = pm.listRelatives(n_geo, ad=True, type='mesh', path=True) or []
+            l_meshes = pm.listRelatives(n_geo, ad=True, type='mesh', path=True, ni=True) or []
             for mesh_node in l_meshes:
                 sl = om.MSelectionList()
                 sl.add(mesh_node.fullPath())

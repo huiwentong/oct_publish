@@ -53,7 +53,8 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
         entity_name = task.entity.code
         if task.step.code in ['mod', 'Texture']:
             mov_files = [f for f in l_preview_files if f.endswith('.mov')]
-            # Maya 场景 / UE 场景资产的预览视频不要求 _Whole / _Uper / _Closeup 三件套
+            # Maya 场景 / UE 场景资产的预览视频不要求 _Whole / _Uper / _Closeup 三件套，
+            # 也不限制文件名前缀、分辨率和帧数
             is_scene_asset = get_asset_kind(process_data['task_id']) != DEFAULT_ASSET_TAG
 
             # 检查视频数量
@@ -69,7 +70,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
             for f in mov_files:
 
                 # 检查视频名称
-                if not os.path.basename(f).startswith(entity_name + '_'):
+                if not is_scene_asset and not os.path.basename(f).startswith(entity_name + '_'):
                     return u"文件名需要以资产名 {}_ 开头".format(entity_name)
 
                 # 构建字典，以中段作为键
@@ -86,28 +87,29 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                         if not f:
                             return u"预览视频每一组都需要包含 _Whole.mov，_Uper.mov，_Closeup.mov"
 
-            # 检查视频分辨率
-            for f in mov_files:
-                cmd = (
-                    f'rez-env ffmpeg -- ffprobe -v error -select_streams v:0 '
-                    f'-show_entries stream=width,height,r_frame_rate,duration '
-                    f'-of json "{f}"'
-                )
+            # 检查视频分辨率和帧数
+            if not is_scene_asset:
+                for f in mov_files:
+                    cmd = (
+                        f'rez-env ffmpeg -- ffprobe -v error -select_streams v:0 '
+                        f'-show_entries stream=width,height,r_frame_rate,duration '
+                        f'-of json "{f}"'
+                    )
 
-                result = subprocess.run(cmd, shell=True, capture_output=True, text=True, check=True)
-                data = json.loads(result.stdout)
-                stream = data["streams"][0]
-                width = stream["width"]
-                height = stream["height"]
-                if not (width == 2048 and height == 2048):
-                    return u"视频分辨率错误，应该是 2048 * 2048 : {}".format(f)
+                    result = subprocess.run(cmd, shell=True, capture_output=True, text=True, check=True)
+                    data = json.loads(result.stdout)
+                    stream = data["streams"][0]
+                    width = stream["width"]
+                    height = stream["height"]
+                    if not (width == 2048 and height == 2048):
+                        return u"视频分辨率错误，应该是 2048 * 2048 : {}".format(f)
 
-                num, den = stream["r_frame_rate"].split("/")
-                fps = float(num) / float(den) if float(den) else 0.0
-                duration = float(stream.get("duration") or 0)
-                total_frames = int(round(duration * fps))
-                if total_frames != 50:
-                    return u"视频帧数错误，应该是50帧 : {}".format(f)
+                    num, den = stream["r_frame_rate"].split("/")
+                    fps = float(num) / float(den) if float(den) else 0.0
+                    duration = float(stream.get("duration") or 0)
+                    total_frames = int(round(duration * fps))
+                    if total_frames != 50:
+                        return u"视频帧数错误，应该是50帧 : {}".format(f)
 
         process_data.update({"preview_paths": l_preview_files,
                              "pur_files": l_pur_files,

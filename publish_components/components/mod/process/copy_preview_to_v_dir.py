@@ -56,6 +56,11 @@ def main(submit_data:dict, process_data:dict, parent_widget=None, logger=None):
             else:
                 create_shot_mov.create(ordered_files, v_dir_preview, duration, resolution=(720, 720))
 
+        # 场景资产可以传不成组的 mov，凑不出三件套时和 gen 一样直接拷第一个视频，
+        # 不能交给下面按图片序列处理的 create_shot_mov
+        elif l_img_files and l_img_files[0].lower().endswith('.mov'):
+            shutil.copyfile(l_img_files[0], v_dir_preview)
+
         elif l_img_files:
             if is_deadline_job:
                 create_shot_mov.create(l_img_files, v_dir_preview, duration, use='ffmpeg')

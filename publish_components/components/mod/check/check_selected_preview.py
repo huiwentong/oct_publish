@@ -7,6 +7,7 @@ from collections import defaultdict
 from typing import Any
 
 from publish_core.database.entity import SGEntity
+from publish_components.utils.sg_helper import get_asset_kind, DEFAULT_ASSET_TAG
 
 
 def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None):
@@ -52,10 +53,13 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
         entity_name = task.entity.code
         if task.step.code in ['mod', 'Texture']:
             mov_files = [f for f in l_preview_files if f.endswith('.mov')]
+            # Maya 场景 / UE 场景资产的预览视频不要求 _Whole / _Uper / _Closeup 三件套
+            is_scene_asset = get_asset_kind(process_data['task_id']) != DEFAULT_ASSET_TAG
 
             # 检查视频数量
-            if len(mov_files) % 3 != 0 or not all(
-                    [f.split('_')[-1] in ['Whole.mov', 'Uper.mov', 'Closeup.mov'] for f in mov_files]):
+            if not is_scene_asset and (
+                    len(mov_files) % 3 != 0
+                    or not all([f.split('_')[-1] in ['Whole.mov', 'Uper.mov', 'Closeup.mov'] for f in mov_files])):
                 return u"预览视频每一组都需要包含 _Whole.mov，_Uper.mov，_Closeup.mov"
 
             # 检查文件格式
@@ -76,10 +80,11 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                         formated_mov_dic[middle][key] = f
                         break
 
-            for middle, group in formated_mov_dic.items():
-                for k, f in group.items():
-                    if not f:
-                        return u"预览视频每一组都需要包含 _Whole.mov，_Uper.mov，_Closeup.mov"
+            if not is_scene_asset:
+                for middle, group in formated_mov_dic.items():
+                    for k, f in group.items():
+                        if not f:
+                            return u"预览视频每一组都需要包含 _Whole.mov，_Uper.mov，_Closeup.mov"
 
             # 检查视频分辨率
             for f in mov_files:

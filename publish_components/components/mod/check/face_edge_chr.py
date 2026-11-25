@@ -22,7 +22,12 @@ def main(submit_data:dict, process_data:dict, parent_widget=None, logger=None):
                 sl = om.MSelectionList()
                 sl.add(mesh_node.fullPath())
                 mesh_dag = sl.getDagPath(0)
-                mesh_mfn = om.MFnMesh(mesh_dag)
+                # 空 mesh（没有几何数据）构造 MFnMesh 会报 incompatible，没有面也就无需检查；
+                # 低模 tag 会跳过空 mesh 检查，所以低模场景里会走到这里
+                try:
+                    mesh_mfn = om.MFnMesh(mesh_dag)
+                except ValueError:
+                    continue
 
                 for i in range(mesh_mfn.numPolygons):
                     if mesh_mfn.polygonVertexCount(i) > 4:

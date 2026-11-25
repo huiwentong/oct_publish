@@ -51,6 +51,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                                  'OCT_USER_DEPARTMENT_SHORT_NAME': 'ani',
                                  'OCT_PROJECT': proj_name})
 
+            job.job_info['OutputDirectory0'] = os.path.dirname(ma_file)
             job_id = job.submit()
             if not job_id:
                 return u'提交 Deadline 任务失败: {0}'.format(job_name)

@@ -212,7 +212,7 @@ def main(submit_data, process_data, parent_widget=None, logger=None):
             try:
                 texture_utils.single_file_make_tx(input_file=dst_tex, colorspace=color_space, output_file=dst_tx)
             except Exception:
-                logger.warning("MAKE TX FAILED | {}\n{}".format(path, traceback.format_exc()), "error")
+                logger.error("MAKE TX FAILED | {}\n{}".format(path, traceback.format_exc()))
 
         _hardlink_files(link_src, link_dst)
 

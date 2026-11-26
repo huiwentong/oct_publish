@@ -76,12 +76,14 @@ class DatabaseHandler(logging.Handler):
         try:
             # 时间、级别、用户、行号都有单独的列，message 只存原始内容
             msg = record.getMessage()
+            src_file = getattr(record, "src_file", None)
             log_data = {
                 "level": record.levelname,
                 "message": msg,
                 "logger": record.name,
-                "file": _rel_path(record.pathname),
-                "line": record.lineno,
+                # 调用方传了 file（如检查项脚本路径）就记它，行号对它无意义记 0
+                "file": _rel_path(str(src_file or record.pathname)),
+                "line": 0 if src_file else record.lineno,
                 "user": getattr(record, "user", ""),
                 "project": PublishLog.project,
                 "entity": PublishLog.entity,
@@ -250,79 +252,86 @@ class PublishLog:
         
 
 
-    def warning(self, msg):
+    # file 只能用关键字传，防止误把第二个位置参数当成文件路径
+    def warning(self, msg, *, file=None):
         if not self._logger:
             raise RuntimeError('can not find logger!')
         self._logger.warning(
             msg,
             extra={
-                'user': self._user
+                'user': self._user,
+                'src_file': file
             },
             # 跳过本封装方法，file/line 记录真正打日志的位置
             stacklevel=2
         )
 
 
-    def info(self, msg):
+    def info(self, msg, *, file=None):
         if not self._logger:
                 raise RuntimeError('can not find logger!')
         self._logger.info(
             msg,
             extra={
-                'user': self._user
+                'user': self._user,
+                'src_file': file
             },
             # 跳过本封装方法，file/line 记录真正打日志的位置
             stacklevel=2
         )
 
 
-    def error(self, msg):
+    def error(self, msg, *, file=None):
         if not self._logger:
                 raise RuntimeError('can not find logger!')
         self._logger.error(
             msg,
             extra={
-                'user': self._user
+                'user': self._user,
+                'src_file': file
             },
             # 跳过本封装方法，file/line 记录真正打日志的位置
             stacklevel=2
         )
 
 
-    def debug(self, msg):
+    def debug(self, msg, *, file=None):
         if not self._logger:
             raise RuntimeError('can not find logger!')
         self._logger.debug(
             msg,
             extra={
-                'user': self._user
+                'user': self._user,
+                'src_file': file
             },
             # 跳过本封装方法，file/line 记录真正打日志的位置
             stacklevel=2
         )
 
 
-    def critical(self, msg):
+    def critical(self, msg, *, file=None):
         if not self._logger:
             raise RuntimeError('can not find logger!')
         self._logger.critical(
             msg,
             extra={
-                'user': self._user
+                'user': self._user,
+                'src_file': file
             },
             # 跳过本封装方法，file/line 记录真正打日志的位置
             stacklevel=2
         )
 
 
-    def success(self, msg):
+    def success(self, msg, *, file=None):
         if not self._logger:
             raise RuntimeError('can not find logger!')
         self._logger.log(
             logging.INFO + 1,
             msg,
             extra={
-                'user': self._user
+                'user': self._user,
+                'src_file': file
             },
             # 跳过本封装方法，file/line 记录真正打日志的位置
             stacklevel=2

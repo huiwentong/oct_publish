@@ -236,7 +236,7 @@ class CheckPanelPage(QWidget):
             self._run_btn.setEnabled(True)
 
     def on_component_finished(self, comp, row, usetime):
-        comp.log.success(f'finish check {comp.name}, total use: {usetime:.2f}s')
+        comp.log.success(f'finish check {comp.name}, total use: {usetime:.2f}s', file=comp.script_path)
         item_status = self._table.item(row, 3)
         item_fix = self._table.item(row, 4)
         item_type = self._table.item(row, 2)
@@ -257,7 +257,7 @@ class CheckPanelPage(QWidget):
 
     
     def on_component_failed(self, comp, row):
-        comp.log.warning(f'check failed!: {comp.status}')
+        comp.log.warning(f'check failed!: {comp.status}', file=comp.script_path)
         item_status = self._table.item(row, 3)
         item_fix = self._table.item(row, 4)
         item_type = self._table.item(row, 2)
@@ -278,7 +278,7 @@ class CheckPanelPage(QWidget):
     # 显式声明为槽，供跨线程阻塞连接调用
     @Slot(Component, int)
     def on_component_processing(self, comp, row):
-        comp.log.info(f'start check {comp.name}')
+        comp.log.info(f'start check {comp.name}', file=comp.script_path)
         item_status = self._table.item(row, 3)
         item_fix = self._table.item(row, 4)
         item_type = self._table.item(row, 2)
@@ -307,20 +307,21 @@ class CheckPanelPage(QWidget):
         button = self._table.cellWidget(row, 4)
         if button:
             button.setEnabled(False)
-        comp.log.info(f'start fix {comp.name}')
+        comp.log.info(f'start fix {comp.name}', file=comp.script_path)
         start_time = time.time()
         try:
             error = comp.fix()
             if error:
                 comp.status = error
-                comp.log.error(f'fix failed {comp.name}:\n{error}')
+                comp.log.error(f'fix failed {comp.name}:\n{error}', file=comp.script_path)
                 self.on_component_failed(comp, row)
                 return
 
             comp.run()
             if comp.status:
                 comp.log.warning(
-                    f'fix completed but check still failed {comp.name}: {comp.status}'
+                    f'fix completed but check still failed {comp.name}: {comp.status}',
+                    file=comp.script_path
                 )
                 self.on_component_failed(comp, row)
                 return
@@ -328,7 +329,7 @@ class CheckPanelPage(QWidget):
             self.on_component_finished(comp, row, time.time() - start_time)
         except Exception:
             comp.status = traceback.format_exc()
-            comp.log.error(f'fix failed {comp.name}:\n{comp.status}')
+            comp.log.error(f'fix failed {comp.name}:\n{comp.status}', file=comp.script_path)
             self.on_component_failed(comp, row)
 
 

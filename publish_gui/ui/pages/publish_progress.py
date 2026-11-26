@@ -217,7 +217,7 @@ class PublishProgressPage(QWidget):
 
 
     def on_component_finished(self, comp, row, usetime):
-        comp.log.success(f'finish process {comp.name}, total use: {usetime:.2f}s')
+        comp.log.success(f'finish process {comp.name}, total use: {usetime:.2f}s', file=comp.script_path)
         item_status = self._table.item(row, 3)
         item_type = self._table.item(row, 2)
         item_desc = self._table.item(row, 1)
@@ -233,7 +233,7 @@ class PublishProgressPage(QWidget):
 
     
     def on_component_failed(self, comp, row):
-        comp.log.warning(f'process failed!: {comp.status}')
+        comp.log.warning(f'process failed!: {comp.status}', file=comp.script_path)
         item_status = self._table.item(row, 3)
         item_type = self._table.item(row, 2)
         item_desc = self._table.item(row, 1)
@@ -247,7 +247,7 @@ class PublishProgressPage(QWidget):
         item_status.setText(comp.status)
 
     def on_component_processing(self, comp, row):
-        comp.log.info(f'start process {comp.name}')
+        comp.log.info(f'start process {comp.name}', file=comp.script_path)
         item_status = self._table.item(row, 3)
         item_type = self._table.item(row, 2)
         item_desc = self._table.item(row, 1)

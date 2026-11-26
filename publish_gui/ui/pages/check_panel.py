@@ -257,7 +257,7 @@ class CheckPanelPage(QWidget):
 
     
     def on_component_failed(self, comp, row):
-        comp.log.warning(f'check failed!: {comp.status}', file=comp.script_path)
+        comp.log.error(f'check failed!: {comp.status}', file=comp.script_path)
         item_status = self._table.item(row, 3)
         item_fix = self._table.item(row, 4)
         item_type = self._table.item(row, 2)

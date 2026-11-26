@@ -1,8 +1,13 @@
 import os
 import shutil
 import traceback
+import xml.etree.ElementTree as ET
 from oct.pipeline import path_acs
 from oct.pipeline.task_context import TaskContext
+
+
+
+
 
 
 def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None):
@@ -33,6 +38,16 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
             file_name = os.path.basename(source)
             target = asset_picker_dir + '/' + str(file_name)
             logger.info("{} -> {}".format(source, target))
+
+            if source.endswith(".mgpkr"):
+                tree = ET.parse(source)
+                root = tree.getroot()
+                namespace_tag = root.find("namespace")
+                if namespace_tag is not None and namespace_tag.text != asset_name:
+                    namespace_tag.text = asset_name
+                    tree.write(target, encoding='utf-8', xml_declaration=True)
+                    continue
+
             if source == target:
                 logger.info("源与目标一样，跳过")
                 continue

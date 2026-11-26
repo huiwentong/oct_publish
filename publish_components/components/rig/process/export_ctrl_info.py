@@ -17,6 +17,9 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
             allTrans = cmds.listRelatives("Rig_grp", ad=1, c=1, ni=1, type="transform", path=1)
 
             keyables = scene_collect.get_controllers("*")
+            if "L_ArmSettings_ctrl" in keyables:
+                process_data["timeline_tag_id"] = 1142
+
             extras = set()
             for k in scene_collect.get_controllers("*"):
                 extras.add(scene_collect.get_extra(k))

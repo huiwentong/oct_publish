@@ -43,6 +43,9 @@ def main(submit_data:dict, process_data:dict, parent_widget=None, logger=None):
         sg_task_dict = {"id": task_id, "type": tc.task.type}
         project_dict = {"id": tc.project.id, "type": tc.project.type}
         tag_entity = SGEntity('Tag', process_data.get("publish_tag_id"))
+        tag_list = [tag_entity.name]
+        if process_data.get("timeline_tag_id"):
+            tag_list.append(SGEntity('Tag', process_data["timeline_tag_id"]).name)
         d_version = {
             'project': project_dict,
             'entity': entity_dict,
@@ -51,7 +54,7 @@ def main(submit_data:dict, process_data:dict, parent_widget=None, logger=None):
             'description': comment,
             'user': user,
             'sg_version_type': publish_mode,
-            'tag_list': [tag_entity.name],
+            'tag_list': tag_list,
             'created_by': user,
             'sg_path_to_v_folder': version_dir,
             'sg_path_to_movie': v_dir_preview,

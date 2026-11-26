@@ -233,7 +233,7 @@ class PublishProgressPage(QWidget):
 
     
     def on_component_failed(self, comp, row):
-        comp.log.warning(f'process failed!: {comp.status}', file=comp.script_path)
+        comp.log.error(f'process failed!: {comp.status}', file=comp.script_path)
         item_status = self._table.item(row, 3)
         item_type = self._table.item(row, 2)
         item_desc = self._table.item(row, 1)

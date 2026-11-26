@@ -74,6 +74,7 @@
         <!--	<process type="mod" name="export_assembly" mode="Publish"/>-->
         <process type="rig" name="export_preview_data" mode="Publish"/>
         <process type="maya_gen" name="export_rig_fbx" mode="Publish"/>
+        <process type="maya_gen" name="export_trace_data" mode="Publish"/>
         <process type="rig" name="upload_picker_files" mode="Publish"/>
         <process type="rig" name="export_rigging_usd" mode="Publish"/>
         <process type="gen" name="create_manifest_file" mode="Publish"/>

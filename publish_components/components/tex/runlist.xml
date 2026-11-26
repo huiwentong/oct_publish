@@ -67,6 +67,7 @@
         <process type="tex" name="copy_texture_srcfile" mode="Publish"/>
         <process type="maya_gen" name="maya_version_attr" mode="Publish"/>
         <process type="maya_gen" name="asset_mesh_xml" mode="Publish"/>
+        <process type="maya_gen" name="export_trace_data" mode="Publish"/>
         <process type="mod" name="export_asset_ma" mode="Publish"/>
         <process type="tex" name="export_usd_utils" mode="Publish"/>
         <process type="gen" name="lock_v_dir" mode="Dailies"/>

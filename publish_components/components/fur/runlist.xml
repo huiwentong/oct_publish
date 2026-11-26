@@ -52,6 +52,7 @@
         <process type="fur" name="copy_referenced_files" mode="Publish"/>
         <process type="fur" name="export_shaders" mode="Publish"/>
         <process type="fur" name="export_guides_file" mode="Publish"/>
+        <process type="maya_gen" name="export_trace_data" mode="Publish"/>
         <process type="fur" name="export_xgen_file" mode="Publish"/>
         <process type="fur" name="export_xgen_bound_geometry" mode="Publish"/>
 <!--        <process type="fur" name="export_wrap_file" mode="Publish"/>-->

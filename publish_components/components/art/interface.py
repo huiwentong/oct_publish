@@ -31,7 +31,7 @@ QPushButton {{
 
 
 class FileListWidget(QtWidgets.QListWidget):
-    SUPPORTED_EXTENSIONS = {'.bmp', '.jpg', '.png'}
+    SUPPORTED_EXTENSIONS = {'.bmp', '.jpg', '.png', ''}
 
     filesChanged = QtCore.Signal(list)
 
@@ -131,8 +131,8 @@ class FileListWidget(QtWidgets.QListWidget):
             if not file_path:
                 continue
             file_path = os.path.abspath(os.path.normpath(file_path))
-            if not self.is_supported_file(file_path):
-                continue
+            # if not self.is_supported_file(file_path):
+            #     continue
 
             normalized_path = os.path.normcase(file_path)
             if normalized_path in current_files:
@@ -205,10 +205,11 @@ class FileListWidget(QtWidgets.QListWidget):
                 if url.isLocalFile()
             ]
 
-            if any(self.is_supported_file(path) for path in file_paths):
-                event.acceptProposedAction()
-            else:
-                event.ignore()
+            # if any(self.is_supported_file(path) for path in file_paths):
+            #     event.acceptProposedAction()
+            # else:
+            #     event.ignore()
+            event.acceptProposedAction()
             return
 
         if mime_data.hasFormat(self.MIME_TYPE):

@@ -28,7 +28,8 @@
             <check type="maya_shot" name="check_stage_dirty"/>
             <check type="maya_shot" name="check_resources"/>
             <check type="maya_shot" name="check_ref_path"/>
-            <check type="maya_shot" name="check_nemo_rig"/>
+            <!-- 允许 Nemo 绑定发布：Deadline 拆镜头 / 导 fbx 时自动切回标准绑定，本地只查标准绑定文件存在 -->
+            <check type="seq_lay" name="check_nemo_std_rig"/>
             <check type="maya_shot" name="check_omit_asset"/>
             <check type="maya_shot" name="check_asset_version"/>
             <check type="maya_shot" name="check_usd_hierarchy"/>

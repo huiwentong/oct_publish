@@ -6,6 +6,7 @@ import maya.utils as utils
 from oct.pipeline.shotgun.models import Asset
 from oct.pipeline.task_context import TaskContext
 from oct_maya.utils.maya_utils import pipe
+from publish_components.utils.maya_utils import dialogs
 
 
 def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None):
@@ -42,6 +43,15 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                 l_omit_assets.append('{0}: {1}'.format(a_name, ' '.join(l_a_nodes)))
 
         if l_omit_assets:
-            return u"发现 omt/hld 或者无法在 shotgun 上追踪的资产:\n" + '\n'.join(l_omit_assets)
+            msg = u"发现 omt/hld 或者无法在 shotgun 上追踪的资产:\n" + '\n'.join(l_omit_assets)
+            # 新资产的绑定还没更新 timeline 时只能先用旧资产，GUI 下允许确认后跳过；CLI 没有弹窗，直接报错
+            if parent_widget:
+                result = dialogs.message_dialog("提示", msg + u"\n\n确认这些资产可以使用的话，请跳过该检查。",
+                                                ["跳过检查", "停止提交"], parent=parent_widget)
+                if result != "跳过检查":
+                    return msg
+                logger.warning(u"用户确认跳过旧资产检查，" + msg)
+            else:
+                return msg
     except:
         return traceback.format_exc()

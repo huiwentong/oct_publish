@@ -411,7 +411,7 @@ class CompInterface(InterFace):
         default_factory=lambda: [1130, 1129]  # ?
     )
 
-    downstream_dcc_only: str | None = 'Maya'
+    downstream_dcc_only: str | None = 'Standalone'
 
     def gui_pre_interface(self):
         pass

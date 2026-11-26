@@ -23,6 +23,7 @@
             <check type="mod" name="unique_name"/>
             <check type="mod" name="check_empty_meshes_and_lamina_faces"/>
             <check type="mod" name="check_mesh"/>
+            <check type="mod" name="check_sym_mesh"/>
             <check type="maya_gen" name="match_hierarchy"/>
             <check type="tex" name="check_illegal_path"/>
             <check type="mod" name="check_mod_color_set"/>

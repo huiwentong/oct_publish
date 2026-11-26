@@ -54,5 +54,3 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
 
     except Exception:
         return traceback.format_exc()
-    finally:
-        utils.executeInMainThreadWithResult(lambda: pm.select(clear=True))

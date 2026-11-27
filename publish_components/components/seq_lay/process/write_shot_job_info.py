@@ -26,7 +26,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                 'user': process_data['user'],
                 'description': process_data.get('comment') or '',
                 'tag': tag_name,
-                # collect_shot_refs_in_view 本地算的镜头内 reference，Deadline 只加载这些
+                # check_shot_refs_in_view 本地算、用户确认过的镜头内 reference，Deadline 只加载这些
                 'refs_in_view': info['refs_in_view'],
             }
         json_file = process_data['version_dir'] + '/seq_lay_shots.json'

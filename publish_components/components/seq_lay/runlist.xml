@@ -41,6 +41,8 @@
             <check type="seq_lay" name="check_shot_versions"/>
             <!-- 镜头已有 Bk / An Publish 版本时不允许再拆分发布，依赖 check_shot_versions 的 linked_task_info -->
             <check type="seq_lay" name="check_shot_downstream_published"/>
+            <!-- 本地用 Nemo 绑定算各镜头可见的资产（农场没有 Nemo 许可证算不了），GUI 弹表格确认 / 修改；依赖 linked_task_info -->
+            <check type="seq_lay" name="check_shot_refs_in_view"/>
         </check_group>
     </checkcontainer>
 
@@ -62,8 +64,6 @@
         <process type="maya_gen" name="save_scene" mode="Publish"/>
         <process type="gen" name="sym_link_no_num_version" mode="Publish"/>
         <process type="seq_lay" name="sym_link_linked_task_no_num_version" mode="Publish"/>
-        <!-- 本地用 Nemo 绑定算各镜头可见的资产（农场没有 Nemo 许可证算不了），结果由 write_shot_job_info 写进 json -->
-        <process type="seq_lay" name="collect_shot_refs_in_view" mode="Publish"/>
         <!-- 镜头任务信息写到场次版本目录，必须在 lock_v_dir 之前 -->
         <process type="seq_lay" name="write_shot_job_info" mode="Publish"/>
         <process type="gen" name="lock_v_dir" mode="Dailies"/>

@@ -65,8 +65,14 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                     result = dialogs.message_dialog("提示", msg, ["跳过检查", "停止提交"], parent=parent_widget)
                     if result and result == "停止提交":
                         return msg
+                    else:
+                        logger.warning("用户跳过了 '查找重叠顶点' 检查项, 版本号:{v}"
+                                   "\n{m}".format(v=process_data.get('version_num'), m=msg))
                 else:
                     return msg
+
+        else:
+            logger.warning("当前任务为UE场景资产， 跳过检查‘查找重叠顶点‘检查项！版本{}".format(process_data.get('version_num')))
 
     except Exception:
         return traceback.format_exc()

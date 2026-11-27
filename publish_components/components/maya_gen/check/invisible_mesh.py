@@ -25,6 +25,10 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                 selected = dialogs.message_dialog("提示", message, ["跳过检查", "停止提交"], parent=parent_widget)
                 if selected == "停止提交":
                     return message
+                else:
+                    logger.warning("用户跳过了 '检查 high 组下隐藏的几何体' 检查项, 版本号:{v}"
+                                   "\n{m}".format(v=process_data.get('version_num'), m=message))
+
             else:
                 return message
 

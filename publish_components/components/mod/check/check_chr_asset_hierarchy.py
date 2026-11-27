@@ -58,6 +58,9 @@ def main(submit_data:dict, process_data:dict, parent_widget=None, logger=None):
             result = dialogs.message_dialog("提示", msg, ["跳过检查", "停止提交"], parent=parent_widget)
             if result == "停止提交":
                 return msg
+            else:
+                logger.warning("用户跳过了 '检查类人角色资产，high|body组下的节点名称和层级顺序' 检查项, 版本号:{v}"
+                               "\n{m}".format(v=process_data.get('version_num'), m=msg))
 
     except:
         return traceback.format_exc()

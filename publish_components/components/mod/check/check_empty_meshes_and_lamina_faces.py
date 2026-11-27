@@ -56,7 +56,8 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
             result = utils.executeInMainThreadWithResult(check_meshes)
             if result:
                 return result
-
+        else:
+            logger.warning("当前是场景资产或者 tag 是‘低模’， 跳过了 ‘检查空mesh节点, 重合面’ 检查项！")
     except Exception:
         return traceback.format_exc()
 

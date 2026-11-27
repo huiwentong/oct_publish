@@ -49,6 +49,9 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                         result = dialogs.message_dialog("提示", msg, ["跳过检查", "停止提交"], parent=parent_widget)
                         if result == "停止提交":
                             return msg
+                        else:
+                            logger.warning("用户跳过了 '检查模型之间是否穿插以及自穿插' 检查项, 版本号:{v}"
+                                           "".format(v=process_data.get('version_num')))
                     else:
                         return msg
 

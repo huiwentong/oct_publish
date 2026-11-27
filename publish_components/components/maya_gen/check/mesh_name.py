@@ -46,6 +46,9 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                     result = dialogs.message_dialog("提示", msg, ["跳过检查", "停止提交"], parent=parent_widget)
                     if result == "停止提交":
                         return msg
+                    else:
+                        logger.warning("用户跳过了 '检查并修复mesh 节点命名符合如下规范:节点名=transform名+Shape' 检查项, 版本号:{v}"
+                                       "\n{m}".format(v=process_data.get('version_num'), m=msg))
 
                 else:
                     process_data['mesh_name_error_nodes'] = error_nodes

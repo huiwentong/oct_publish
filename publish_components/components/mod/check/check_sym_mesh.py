@@ -29,6 +29,9 @@ def main(submit_data:dict, process_data:dict, parent_widget=None, logger=None):
                 result = dialogs.message_dialog("提示", msg, ["跳过检查", "停止提交"], parent=parent_widget)
                 if result == "停止提交":
                     return msg
+                else:
+                    logger.warning("用户跳过了 '检查 body_Geo 模型是不是对称的' 检查项, 版本号:{v}"
+                                   "\n{m}".format(v=process_data.get('version_num'), m=msg))
             else:
                 return msg
 

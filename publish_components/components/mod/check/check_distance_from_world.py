@@ -4,7 +4,7 @@ import traceback
 import maya.cmds as cmds
 import maya.utils as utils
 from oct.pipeline.task_context import TaskContext
-
+from publish_components.utils.sg_helper import get_asset_kind, DEFAULT_ASSET_TAG
 
 def main(submit_data:dict, process_data:dict, parent_widget=None, logger=None):
     """
@@ -42,8 +42,8 @@ def main(submit_data:dict, process_data:dict, parent_widget=None, logger=None):
                 "distance": distance
             }
 
-        # 如果它的绑定任务状态为弃用，代表它是一个场景，那么跳过该检查
-        if rig_task_status and rig_task_status != 'omt':
+        # 如果正常的模型资产才检查，不坚持 maya scene 和 ue scene
+        if get_asset_kind(process_data.get('task_id')) == DEFAULT_ASSET_TAG:
             n_root = process_data.get("geo", "|Root_grp")
             print("检查模型离世界坐标距离: {}".format(n_root))
             if not cmds.objExists(str(n_root)):

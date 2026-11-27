@@ -31,7 +31,7 @@ QPushButton {{
 
 
 class FileListWidget(QtWidgets.QListWidget):
-    SUPPORTED_EXTENSIONS = {'.bmp', '.jpg', '.png'}
+    SUPPORTED_EXTENSIONS = {'.bmp', '.jpg', '.png', ''}
 
     filesChanged = QtCore.Signal(list)
 
@@ -393,7 +393,7 @@ class ArtWidget(QtWidgets.QWidget):
             self.other_list.add_files([f.replace('\\', '/') for f in file_paths])
 
     def on_main_art_line_changed(self, file_paths):
-        self.input_form["main_art_file"] = [f.replace('\\', '/') for f in file_paths]
+        self.input_form["main_art_file"] = [f.replace('\\', '/') for f in file_paths][0]
 
     def on_other_files_changed(self, file_paths):
         self.input_form["other_art_files"] = [f.replace('\\', '/') for f in file_paths]
@@ -412,7 +412,7 @@ class CompInterface(InterFace):
         default_factory=lambda: [1130, 1129]  # ?
     )
 
-    downstream_dcc_only: str | None = 'Maya'
+    downstream_dcc_only: str | None = 'Standalone'
 
     def gui_pre_interface(self):
         pass

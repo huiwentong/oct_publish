@@ -26,14 +26,14 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
         make_dirs(v_main_dir)
         make_dirs(v_other_dir)
 
-        if isinstance(main_art_file, list):
-            for f in main_art_file:
-                if f:  # 确保路径不为空
-                    shutil.copy2(f, os.path.join(v_main_dir, os.path.basename(f)))
-                    print(f + "->" + v_main_dir)
-        elif isinstance(main_art_file, str) and main_art_file:
-            shutil.copy2(main_art_file, os.path.join(v_main_dir, os.path.basename(main_art_file)))
-            print(main_art_file + "->" + v_main_dir)
+        # if isinstance(main_art_file, list):
+        #     for f in main_art_file:
+        #         if f:  # 确保路径不为空
+        #             shutil.copy2(f, os.path.join(v_main_dir, os.path.basename(f)))
+        #             print(f + "->" + v_main_dir)
+        # elif isinstance(main_art_file, str) and main_art_file:
+        shutil.copy2(main_art_file, os.path.join(v_main_dir, os.path.basename(main_art_file)))
+        print(main_art_file + "->" + v_main_dir)
 
         for f in other_art_files:
             shutil.copy2(f, v_other_dir + '/' + os.path.basename(f))

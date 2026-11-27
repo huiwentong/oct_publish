@@ -257,7 +257,9 @@ class CheckPanelPage(QWidget):
 
     
     def on_component_failed(self, comp, row):
-        comp.log.error(f'check failed!: {comp.status}', file=comp.script_path)
+        # 检查不通过是用户要改的，记 warning；脚本抛异常（组件返回 traceback）是工具问题，记 error
+        log = comp.log.error if str(comp.status).startswith('Traceback') else comp.log.warning
+        log(f'check failed!: {comp.status}', file=comp.script_path)
         item_status = self._table.item(row, 3)
         item_fix = self._table.item(row, 4)
         item_type = self._table.item(row, 2)

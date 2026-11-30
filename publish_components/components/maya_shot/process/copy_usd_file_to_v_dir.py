@@ -5,6 +5,8 @@ import traceback
 
 import maya.utils as utils
 
+from oct.pipeline.task_context import TaskContext
+from oct_maya.tools.lay.usd_lay_manager_new.constant import ASB_ROOT_PATH
 from oct_maya.tools.lay.usd_lay_manager_new.core import is_old_asb_architecture
 from publish_components.utils.maya_utils import shot_usd
 
@@ -23,11 +25,17 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
         work_dir = os.path.dirname(source_file)
         publish_dir = process_data['version_dir'].replace('\\', '/')
         target_stem = os.path.splitext(os.path.basename(process_data['v_dir_ma_file']))[0]
+        # 镜头 (lay/blk/ani/seq_lay) 只拷 |World|asset|asb 下的 ASB stage，用户自建的 stage 不进版本目录；
+        # seq_lay 的任务挂在 Sequence 上，同样按镜头处理；只有 asb_build 的 stage 挂在 |资产名 下，不过滤。
+        is_shot = TaskContext(process_data['task_id']).entity_type != 'Asset'
 
         def read_proxies():
             if is_old_asb_architecture():
                 return None
-            return shot_usd.list_proxy_usd_paths()
+            proxies = shot_usd.list_proxy_usd_paths()
+            if is_shot:
+                proxies = [p for p in proxies if p[0].startswith(ASB_ROOT_PATH + '|')]
+            return proxies
 
         proxies = utils.executeInMainThreadWithResult(read_proxies)
         copied = set()

@@ -24,6 +24,7 @@
             <check type="maya_shot" name="check_shot_hierarchy"/>
             <check type="maya_shot" name="check_stage_arch_is_new"/>
             <check type="maya_shot" name="check_stage_file_path"/>
+            <check type="maya_shot" name="check_stage_maya_usd_owner"/>
             <check type="maya_shot" name="check_stage_cull"/>
             <check type="maya_shot" name="check_stage_content"/>
             <check type="maya_shot" name="check_stage_dirty"/>

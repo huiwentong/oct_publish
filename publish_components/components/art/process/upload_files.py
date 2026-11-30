@@ -39,7 +39,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
             shutil.copy2(f, v_other_dir + '/' + os.path.basename(f))
             print(f + "->" + v_other_dir)
 
-        lock_path(version_dir)
+        lock_path(version_dir, True)
 
 
 

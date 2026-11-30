@@ -12,7 +12,7 @@ def main(submit_data:dict, process_data:dict, parent_widget=None, logger=None):
         version_dir = process_data.get("version_dir")
         unlock_path(version_dir)
         generate_manifest_json(version_dir)
-        lock_path(version_dir)
+        lock_path(version_dir, True)
     except:
         return traceback.format_exc()
 

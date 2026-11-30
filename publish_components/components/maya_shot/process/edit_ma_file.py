@@ -23,7 +23,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                 logger.info(msg)
                 changed, msg = ma_edit.fix_maya_usd_path_drive(ma_path)
                 logger.info(msg)
-                lock_path(ma_path)
+                lock_path(ma_path, True)
             except Exception:
                 logger.warning(u"编辑版本 ma 文件失败: {0}\n{1}".format(ma_path, traceback.format_exc()))
         else:

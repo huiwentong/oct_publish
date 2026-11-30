@@ -24,7 +24,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
         process_data_path = os.path.join(version_dir, 'trace_data.json')
         with open(process_data_path, 'w', encoding='utf-8') as f:
             json.dump(trace_data, f, indent=4)
-        lock_path(version_dir)
+        lock_path(version_dir, True)
 
     except Exception:
         return traceback.format_exc()

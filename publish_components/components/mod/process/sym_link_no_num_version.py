@@ -98,9 +98,9 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                 if not keep_staging:
                     shutil.rmtree(staging_dir)
                 if dst_dir.is_dir():
-                    path_acs.lock_path(str(dst_dir))
+                    path_acs.lock_path(str(dst_dir), True)
                 if backup_dir.is_dir():
-                    path_acs.lock_path(str(backup_dir))
+                    path_acs.lock_path(str(backup_dir), True)
 
         if publish_type.lower() == 'submit':
             if not Path(dst).exists():

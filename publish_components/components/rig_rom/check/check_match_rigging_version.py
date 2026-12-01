@@ -56,7 +56,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
 
             ref = refs[0]
             if ref.lower() != rigging_publish_ma.lower():
-                return "引用文件不对，应该是 {}".format(rigging_latest_ma)
+                return "引用文件不对，应该是 {}".format(rigging_publish_ma)
 
             process_data['trace_data'] = {
                 'riggingVersion': rigging_latest_version.split('.')[-1],

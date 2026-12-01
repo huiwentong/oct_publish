@@ -5,7 +5,7 @@
         <check_group name="Dailies">
             <check type="gen" name="check_dcc_rv"/>
             <check type="gen" name="version_name"/>
-            <check type="gen" name="version_up_going"/>
+            <check type="maya_gen" name="version_up_going"/>
             <check type="gen" name="check_selected_preview"/>
             <check type="gen" name="check_status"/>
             <check type="gen" name="check_publish_root"/>
@@ -20,8 +20,8 @@
     <processcontainer>
         <process type="gen" name="create_v_dir" mode="Dailies"/>
         <process type="gen" name="copy_preview_to_v_dir" mode="Dailies"/>
-        <process type="maya_gen" name="maya_version_attr" mode="Publish"/>
-        <process type="maya_gen" name="export_asset_ma" mode="Publish"/>
+<!--        <process type="maya_gen" name="maya_version_attr" mode="Publish"/>-->
+        <process type="rig_rom" name="upload_files" mode="Publish"/>
         <process type="maya_gen" name="export_trace_data" mode="Publish"/>
         <process type="gen" name="create_manifest_file" mode="Publish"/>
         <process type="gen" name="lock_v_dir" mode="Dailies"/>

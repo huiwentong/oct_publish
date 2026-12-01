@@ -19,9 +19,13 @@ def main(submit_data:dict, process_data:dict, parent_widget=None, logger=None):
         tc = TaskContext(task_id) or TaskContext.from_env()
         tc.refresh()
 
+        print("="*50)
+        print("versions: ")
+
         all_v_nums = []
         for v in tc.task.versions():
             v_name = str(v.code)
+            print(v_name)
             v_num_str = v_name.replace('_', '.').split('.')[-1]
             if len(v_num_str) == 4 and v_num_str.lower()[0] == 'v' and v_num_str[1:].isdigit():
                 all_v_nums.append(v_num_str)

@@ -3,6 +3,8 @@ import os
 import shutil
 import traceback
 from publish_core.database.entity import SGEntity
+import maya.cmds as cmds
+import maya.utils as utils
 from oct.pipeline.path_acs import old_get_path, unlock_path, make_dirs
 from oct.pipeline.task_context import TaskContext
 from oct.pipeline.path_acs import unlock_path, lock_path
@@ -14,31 +16,17 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
     """
 
     try:
-        main_rom_file = submit_data.get("main_rom_file", "")
-        other_rom_files = submit_data.get("other_rom_files", [])
+        def save_ma():
+            cmds.file(rename=v_dir_ma_file)
+            cmds.file(save=1, f=1, type="mayaAscii")
+
         version_dir = process_data.get("version_dir")
-        submit_type = process_data.get("submit_type")
-        print("submit_type: {}".format(submit_type))
-
-        v_main_dir = version_dir + '/' + 'main'
-        v_other_dir = version_dir + '/' + 'other'
         unlock_path(version_dir)
-        make_dirs(v_main_dir)
-        make_dirs(v_other_dir)
+        v_dir_ma_file = process_data['v_dir_ma_file']
 
-        shutil.copy2(main_rom_file, os.path.join(v_main_dir, os.path.basename(main_rom_file)))
-        print(main_rom_file + "->" + v_main_dir)
-
-        for f in other_rom_files:
-            shutil.copy2(f, v_other_dir + '/' + os.path.basename(f))
-            print(f + "->" + v_other_dir)
-
-        lock_path(version_dir, True)
-
-
-
-
-
+        error_msg = utils.executeInMainThreadWithResult(save_ma)
+        if error_msg:
+            return error_msg
 
     except:
         return traceback.format_exc()

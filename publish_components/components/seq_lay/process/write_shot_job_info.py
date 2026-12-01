@@ -13,6 +13,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
     # 必须在 gen/lock_v_dir 之前：之后场次版本目录就锁了。
     # 文件随场次版本归档，事后可查每个镜头提交了什么；在 Deadline 上重新排队也会读同一份。
     # 提交人用 process_data['user']，农场机器上的 username 是服务账号。
+    # 各镜头的 refs_in_view 不在这里写：由 Deadline 上的 lay_seq_refs_in_view 任务算好后补进这个文件。
     try:
         tag_name = SGEntity('Tag', process_data['publish_tag_id']).name
         shots_info = {}
@@ -26,8 +27,6 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                 'user': process_data['user'],
                 'description': process_data.get('comment') or '',
                 'tag': tag_name,
-                # check_shot_refs_in_view 本地算、用户确认过的镜头内 reference，Deadline 只加载这些
-                'refs_in_view': info['refs_in_view'],
             }
         json_file = process_data['version_dir'] + '/seq_lay_shots.json'
         with open(json_file, 'w', encoding='utf-8') as f:

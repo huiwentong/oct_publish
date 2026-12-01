@@ -43,8 +43,6 @@
             <check type="seq_lay" name="check_shot_versions"/>
             <!-- 镜头已有 Bk / An Publish 版本时不允许再拆分发布，依赖 check_shot_versions 的 linked_task_info -->
             <check type="seq_lay" name="check_shot_downstream_published"/>
-            <!-- 本地用 Nemo 绑定算各镜头可见的资产（农场没有 Nemo 许可证算不了），GUI 弹表格确认 / 修改；依赖 linked_task_info -->
-            <check type="seq_lay" name="check_shot_refs_in_view"/>
         </check_group>
     </checkcontainer>
 

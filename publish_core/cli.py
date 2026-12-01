@@ -83,6 +83,8 @@ class PublishCli:
         task_name = tc.task_name.lower()
         if task_name == 'rigging_nemo':
             stepname = 'rig_nemo'
+        if task_name == 'rigging_rom':
+            stepname = 'rig_rom'
 
         # ASB 资产在 mod 环节下分两条线路：
         #   assembly 任务 -> asb_split  拆分发布，把总场景切成多个子资产并提交 Deadline, 最后组装到总场景_all

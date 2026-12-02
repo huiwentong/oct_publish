@@ -13,10 +13,12 @@ import maya.cmds as cmds
 USD_RELATIVE_DIR = 'maya_usd'
 
 
-def list_proxy_usd_paths():
-    """返回场景中所有 [(proxy_shape 长名, filePath 属性值)]，没有 filePath 属性的跳过。需在 Maya 主线程调用。"""
+def list_proxy_usd_paths(root=None):
+    """返回场景中所有 [(proxy_shape 长名, filePath 属性值)]，没有 filePath 属性的跳过；传 root 只取该层级下的。需在 Maya 主线程调用。"""
     result = []
     for proxy_shape in cmds.ls(type='mayaUsdProxyShape', long=True) or []:
+        if root and not proxy_shape.startswith(root + '|'):
+            continue
         if not cmds.attributeQuery('filePath', node=proxy_shape, exists=True):
             continue
         result.append((proxy_shape, cmds.getAttr(proxy_shape + '.filePath') or ''))

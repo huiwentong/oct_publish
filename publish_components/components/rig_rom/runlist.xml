@@ -19,7 +19,7 @@
 
     <processcontainer>
         <process type="gen" name="create_v_dir" mode="Dailies"/>
-        <process type="gen" name="copy_preview_to_v_dir" mode="Dailies"/>
+        <process type="rig_rom" name="copy_preview_to_v_dir" mode="Dailies"/>
 <!--        <process type="maya_gen" name="maya_version_attr" mode="Publish"/>-->
         <process type="rig_rom" name="upload_files" mode="Publish"/>
         <process type="maya_gen" name="export_trace_data" mode="Publish"/>

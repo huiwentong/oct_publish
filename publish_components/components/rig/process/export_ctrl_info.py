@@ -18,7 +18,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
 
             keyables = scene_collect.get_controllers("*")
             if "L_ArmSettings_ctrl" in keyables:
-                process_data["timeline_tag_id"] = 1142
+                process_data["is_timeline"] = True
 
             extras = set()
             for k in scene_collect.get_controllers("*"):

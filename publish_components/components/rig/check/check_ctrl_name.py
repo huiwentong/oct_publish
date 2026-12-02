@@ -103,6 +103,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
 
                         ctrl_error_list.append(node)
 
+                    process_data['ctrl_error_list'] = ctrl_error_list
                     mc.select(ctrl_error_list)
                     if ctrl_error_list:
                         return u'以下控制器没有以 _ctrl 结尾: {}'.format(', '.join(ctrl_error_list))

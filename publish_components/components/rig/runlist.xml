@@ -43,6 +43,7 @@
             <check type="rig" name="check_ctrl_key_frames"/>
             <check type="rig" name="check_visibility_display_type"/>
             <check type="rig" name="check_texture_files"/>
+            <check type="rig" name="check_plugin_leftovers"/>
             <check type="maya_gen" name="check_display_layers"/>
             <check type="maya_gen" name="check_anim_layers"/>
             <check type="maya_gen" name="check_display_override"/>

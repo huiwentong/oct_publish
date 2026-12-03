@@ -3,8 +3,10 @@ from dataclasses import dataclass, field
 
 from qtpy import QtCore, QtGui, QtWidgets
 from publish_components.core import InterFace
+from publish_core.database.entity import SGEntity as ES
 from publish_gui.ui.theme import Color
 from publish_components.utils.edit_utils import parse_edl
+
 import re
 from pprint import pprint
 
@@ -23,7 +25,7 @@ class EditWidget(QtWidgets.QWidget):
         ("剪辑出点", False, "rec_out"),
     ]
 
-    def __init__(self, input_form: dict, process_data:dict, isdaily: bool = False):
+    def __init__(self, input_form: dict, task_entity:ES, isdaily: bool = False):
         super().__init__()
         self.setObjectName('EditWidget')
         self.setSizePolicy(
@@ -38,7 +40,7 @@ class EditWidget(QtWidgets.QWidget):
             self.input_form.setdefault("mov_file", "")
             self.input_form.setdefault("edl_file", "")
         # self.process_data = process_data
-
+        self.task_entity = task_entity
         # ---- 文件选择区 ----
         self.video_edit, self.video_btn = self._make_file_row(
             "串场视频(.mov)", "",
@@ -270,7 +272,7 @@ QScrollBar::sub-page:horizontal {
         self.edl_edit.setText(path)
 
         try:
-            clips = parse_edl(path, fps=self.input_form.get("fps", 24))
+            clips = parse_edl(path, fps=self.input_form.get("fps", 24), sequence_name=self.task_entity.entity.code)
             self.input_form['clip_data'] = clips
         except Exception as e:  
             QtWidgets.QMessageBox.critical(self, "解析 EDL 失败", str(e))
@@ -334,7 +336,8 @@ class CompInterface(InterFace):
         pass
 
     def init_ui(self, parent: QtWidgets.QWidget):
-        lay_widget = EditWidget(self.input_form, self.process_data, isdaily=self.submit_type == "Dailies")
+        print(self)
+        lay_widget = EditWidget(self.input_form, self.task_entity, isdaily=self.submit_type == "Dailies")
         publish_layout = QtWidgets.QVBoxLayout(parent.files_group)
         publish_layout.setContentsMargins(0, 0, 0, 0)
         publish_layout.addWidget(lay_widget, 1)

@@ -418,10 +418,10 @@ class CompInterface(InterFace):
         pass
 
     def init_ui(self, parent: QtWidgets.QWidget):
-        rig_widget = ArtWidget(self.input_form)
+        art_widget = ArtWidget(self.input_form)
         publish_layout = QtWidgets.QVBoxLayout(parent.files_group)
         publish_layout.setContentsMargins(0, 0, 0, 0)
-        publish_layout.addWidget(rig_widget)
+        publish_layout.addWidget(art_widget)
         self.update_version_num(parent)
 
     def gui_post_interface(self):

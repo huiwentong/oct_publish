@@ -5,18 +5,7 @@ from publish_components.core import InterFace
 from qtpy import QtWidgets, QtCore, QtGui
 from publish_gui.ui.theme import Color
 from publish_core.database.entity import FastSg, SGEntity
-
-
-class MG:
-    @property
-    def current_scene(self):
-        try:
-            import pymel.core as pm
-            scene = str(pm.sceneName())
-        except:
-            scene = ''
-        return scene
-
+from oct.pipeline.task_context import TaskContext
 
 STYLESHEET = f'''
 QWidget  {{
@@ -418,22 +407,69 @@ class CompInterface(InterFace):
         pass
 
     def init_ui(self, parent: QtWidgets.QWidget):
-        rig_widget = ArtWidget(self.input_form)
+        art_widget = ArtWidget(self.input_form)
         publish_layout = QtWidgets.QVBoxLayout(parent.files_group)
         publish_layout.setContentsMargins(0, 0, 0, 0)
-        publish_layout.addWidget(rig_widget)
+        publish_layout.addWidget(art_widget)
         self.update_version_num(parent)
 
     def gui_post_interface(self):
         pass
 
-    @staticmethod
-    def update_version_num(parent):
+    def update_version_num(self, parent):
         try:
-            scene_path = MG().current_scene
-            if scene_path != '':
-                scene_v = int(scene_path.split('.')[-2][1:])
-                v_number = 'v{:03d}'.format(scene_v)
-                parent._version_edit.setText(v_number)
+            version_name = parent._version_name_label.text()
+            entity_code = version_name.split('.')[0]
+            step_short_name = version_name.split('.')[1]
+            content = version_name.split('.')[2]
+
+            sg = FastSg().client
+            mk2edit_last_version_num = self.get_latest_version(sg, "mk2edit", entity_code, step_short_name, content)
+            mk2_last_version_num = self.get_latest_version(sg, "mk2", entity_code, step_short_name, content)
+
+            print("mk2edit_last_version_num : {}".format(mk2edit_last_version_num))
+            print("mk2_last_version_num : {}".format(mk2_last_version_num))
+
+            last_version_num = max([mk2edit_last_version_num, mk2_last_version_num])
+            if last_version_num:
+                v_number = int(last_version_num.split("v")[-1]) + 1
+                v_number_str = 'v{:03d}'.format(v_number)
+                parent._version_edit.setText(v_number_str)
         except:
             print(traceback.format_exc())
+
+    def get_latest_version(self, sg, project_name, entity_code, step_short_name, content):
+        last_version_num = ""
+
+        project = sg.find_one("Project", [["name", "is", project_name]], ["id", "name"])
+        if not project:
+            print("Project not found: %s" % project_name)
+            return last_version_num
+
+        entity = sg.find_one("Asset",
+                             [["project", "is", project],
+                              ["code", "is", entity_code]],
+                             ["id"])
+        if not entity:
+            return last_version_num
+
+        # Step 是站点级实体，只能按 short_name 查，不能带 project 过滤
+        step = sg.find_one("Step",
+                           [["short_name", "is", step_short_name]],
+                           ["id", "short_name"])
+        if not step:
+            print("Step not found: %s" % step_short_name)
+            return last_version_num
+
+        # step 此时是 {"type": "Step", "id": xx, "short_name": "art"}
+        task = sg.find_one("Task",
+                           [["project", "is", project],
+                            ["entity", "is", entity],
+                            ["content", "is", content],
+                            ["step", "is", step]],
+                           ["sg_last_version"])
+        if task and task.get("sg_last_version"):
+            name = task["sg_last_version"]["name"]
+            last_version_num = name.split('.')[-1]
+
+        return last_version_num

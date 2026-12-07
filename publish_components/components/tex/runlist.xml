@@ -6,7 +6,7 @@
             <check type="gen" name="check_dcc_rv"/>
             <check type="maya_gen" name="version_up_going"/>
             <check type="gen" name="version_name"/>
-            <check type="gen" name="check_selected_preview"/>
+            <check type="mod" name="check_selected_preview"/>
             <check type="gen" name="check_status"/>
             <check type="gen" name="check_publish_root"/>
         </check_group>
@@ -63,7 +63,7 @@
         <process type="tex" name="save_scene" mode="Publish"/>
         <process type="gen" name="create_v_dir" mode="Dailies"/>
         <process type="tex" name="upload_local_textures" mode="Publish"/>
-        <process type="tex" name="copy_texpreview_to_v_dir" mode="Dailies"/>
+        <process type="mod" name="copy_preview_to_v_dir" mode="Dailies"/>
         <process type="tex" name="copy_texture_srcfile" mode="Publish"/>
         <process type="maya_gen" name="maya_version_attr" mode="Publish"/>
         <process type="maya_gen" name="asset_mesh_xml" mode="Publish"/>

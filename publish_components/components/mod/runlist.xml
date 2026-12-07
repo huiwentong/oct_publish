@@ -37,6 +37,7 @@
             <check type="mod" name="geo_overlap"/>
             <check type="maya_gen" name="check_facesets"/>
             <check type="mod" name="check_body_topology"/>
+            <check type="mod" name="check_eyeball_topology"/>
             <check type="mod" name="check_mesh_intersection"/>
             <check type="mod" name="check_distance_from_world"/>
             <check type="tex" name="check_colorspace"/>

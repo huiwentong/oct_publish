@@ -132,7 +132,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                 'entity': shot,
                 'sg_task': task,
                 'code': s_v_name,
-                'frame_count': _clip['duration'],
+                'frame_count': _clip['duration']+1,
                 'description': comment + '\n\n剪辑发布工具自动拆分发布',
                 'user': user,
                 'sg_version_type': publish_mode,

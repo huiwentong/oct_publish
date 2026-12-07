@@ -398,7 +398,7 @@ class CompInterface(InterFace):
     )
 
     tag_list: list = field(
-        default_factory=lambda: [1130, 1129]  # ?
+        default_factory=lambda: [971, 1147]
     )
 
     downstream_dcc_only: str | None = 'Standalone'
@@ -446,7 +446,7 @@ class CompInterface(InterFace):
             print("Project not found: %s" % project_name)
             return last_version_num
 
-        entity = sg.find_one("Asset",
+        entity = sg.find_one("Shot",
                              [["project", "is", project],
                               ["code", "is", entity_code]],
                              ["id"])

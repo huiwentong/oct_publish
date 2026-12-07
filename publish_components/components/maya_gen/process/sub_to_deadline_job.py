@@ -1,10 +1,9 @@
 # -*- coding: utf-8 -*-
 import traceback, os
 import subprocess
-import maya.utils as utils
+import importlib
 from oct.pipeline.task_context import TaskContext
 from publish_core.database.entity import get_step_short_name
-from oct_maya.tools.utils.oct_asset_turntable.core.api import TurntableAPI
 from publish_components.utils.sg_helper import get_asset_kind, MAYA_SCENE_TAG, UE_SCENE_TAG
 
 def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None):
@@ -22,13 +21,16 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
             if dept == "mod":
                 version_info = process_data.get("sg_version", {})
                 version_id = version_info.get("id")
-                tt_api = TurntableAPI()
-                info = utils.executeInMainThreadWithResult(
-                        lambda :tt_api.render_all_cameras(step=dept, data=None, version_id=version_id,
-                                                          asset_name=asset_name, template_key="TT_3points",
-                                                          remove_template=True))
-                result = info.get("message")
-                logger.info(result)
+                api_module = importlib.import_module("oct_maya.tools.utils.oct_asset_turntable.core.api")
+                tt_api = api_module.TurntableAPI()
+                ma_utils = importlib.import_module("maya.utils")
+                if ma_utils and tt_api:
+                    info = ma_utils.executeInMainThreadWithResult(
+                            lambda :tt_api.render_all_cameras(step=dept, data=None, version_id=version_id,
+                                                              asset_name=asset_name, template_key="TT_3points",
+                                                              remove_template=True))
+                    result = info.get("message")
+                    logger.info(result)
 
             else:
                 task = tc.task_name

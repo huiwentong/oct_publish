@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-import os,glob,shutil,traceback
+import os,shutil,traceback
+from glob import glob
 import pymel.core as pm
 import maya.utils as utils
 import xgenm as xg
@@ -64,7 +65,7 @@ def main(submit_data:dict,process_data:dict,parent_widget=None,logger=None):
 
             source_images = []
             for image_path in file_dic.values():
-                paths = glob.glob(image_path.replace("<UDIM>","*")) if "<UDIM>" in image_path else [image_path]
+                paths = glob(image_path.replace("<UDIM>","*")) if "<UDIM>" in image_path else [image_path]
                 for path in paths:
                     path = str(path).replace("\\","/")
                     if path not in source_images:

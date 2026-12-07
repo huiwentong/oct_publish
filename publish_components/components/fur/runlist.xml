@@ -7,7 +7,7 @@
             <check type="gen" name="check_status"/>
             <check type="maya_gen" name="version_up_going"/>
             <check type="gen" name="version_name"/>
-            <check type="gen" name="check_selected_preview"/>
+            <check type="mod" name="check_selected_preview"/>
             <check type="gen" name="check_publish_root"/>
         </check_group>
 
@@ -44,7 +44,7 @@
         <process type="maya_gen" name="clean_scene" mode="Publish"/>
         <process type="maya_gen" name="clean_asset_scene" mode="Publish"/>
         <process type="gen" name="create_v_dir" mode="Dailies"/>
-        <process type="gen" name="copy_preview_to_v_dir" mode="Dailies"/>
+        <process type="mod" name="copy_preview_to_v_dir" mode="Dailies"/>
         <process type="maya_gen" name="copy_preview_imgs" mode="Dailies"/>
         <process type="fur" name="init_scene_info" mode="Publish"/>
         <process type="fur" name="export_bind_info" mode="Publish"/>

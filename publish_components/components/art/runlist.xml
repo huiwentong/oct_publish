@@ -12,14 +12,14 @@
         </check_group>
 
         <check_group name="Publish">
-            <check type="art" name="check_submit_files"/>
+            <check type="art_gen" name="check_submit_files"/>
         </check_group>
     </checkcontainer>
 
     <processcontainer>
         <process type="gen" name="create_v_dir" mode="Dailies"/>
         <process type="gen" name="copy_preview_to_v_dir" mode="Dailies"/>
-        <process type="art" name="upload_files" mode="Dailies"/>
+        <process type="art_gen" name="upload_files" mode="Dailies"/>
 
 
 

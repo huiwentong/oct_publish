@@ -16,6 +16,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
     try:
         main_art_file = submit_data.get("main_art_file", "")
         other_art_files = submit_data.get("other_art_files", [])
+        other_art_files = [itm for itm in other_art_files if itm]
         version_dir = process_data.get("version_dir")
 
         v_main_dir = version_dir + '/' + 'main'

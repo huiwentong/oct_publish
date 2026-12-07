@@ -49,6 +49,7 @@ def main(submit_data:dict, process_data:dict, parent_widget=None, logger=None):
 
             task = sg.find_one("Task", [
                 ["project", "name_is", "mk2edit"],
+                ["entity", "is", entity],
                 ["content", "is", content],
                 ["step", "is", {"type": "Step", "id": tc.step.id}],
             ])
@@ -63,6 +64,12 @@ def main(submit_data:dict, process_data:dict, parent_widget=None, logger=None):
             project_dict = {"id": tc.project.id, "type": tc.project.type}
             entity_dict = {"id": tc.entity.id, "type": tc.entity.type}
             sg_task_dict = {"id": task_id, "type": tc.task.type}
+
+        print("=== create_sg_version.py ===")
+        print("project_dict: {}".format(project_dict))
+        print("entity_dict: {}".format(entity_dict))
+        print("sg_task_dict: {}".format(sg_task_dict))
+        print("version_name: {}".format(version_name))
 
         tag_entity = SGEntity('Tag', process_data.get("publish_tag_id"))
         tag_list = [tag_entity.name]

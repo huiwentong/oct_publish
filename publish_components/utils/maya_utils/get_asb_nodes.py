@@ -180,11 +180,6 @@ def get_asset_group_by_structure(group_object):
     return assets_dict
 
 
-def ends_with_digit(s):
-    # 如果末尾是数字，返回 True；否则 False
-    return bool(re.search(r'\d$', s))
-
-
 def check_prefix_parts(prefix, asset_name):
     """
     按下划线逐段校验前缀是不是父级资产名的缩写。
@@ -223,7 +218,7 @@ def check_group_name(longname):
     判断该层级的命名是否符合规范。(规范: 子层的命名前缀，必须是父层级的名称简写，
     且缩写按下划线分段对位取，不能跨段取字符: temp_a -> tmp_a 合法,
     tmp_p、tma_a 都不合法)
-    并且名字结尾不能含有数字。
+    并且名字只能由小写字母和下划线组成（不能有大写、数字）。
 
     Args:
         longname: str, 节点longname
@@ -235,10 +230,9 @@ def check_group_name(longname):
 
     nodes = longname.strip('|').split('|')
 
-    # 检查每个节点末尾是否是数字
     for node in nodes:
-        if ends_with_digit(node):
-            return u"节点 {0} 命名末尾不能是数字".format(node)
+        if not re.match(r'^[a-z_]+$', node):
+            return u"节点 {0} 命名只能是小写字母和下划线，不能有大写和数字".format(node)
 
     top = nodes[0]
     asset_name = top[:-4] if top.endswith('_all') else top

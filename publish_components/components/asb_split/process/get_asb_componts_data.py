@@ -98,8 +98,10 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
             asset_name = longname.split('|')[-1]
             model_task_id = asset['model_task_id']
 
-            sub_asset_longname = '|' + parent_asset_name + longname.split(parent_asset_name)[-1]
-            level_path = sub_asset_longname.replace('|', '/')
+            # 按路径段从父 asb 截起；不能按子串 split，子资产名以父名开头
+            # （jm_sd_d 下的 jm_sd_d_Yun）时会被切开，prim 落到根层级
+            parts = longname.split('|')
+            level_path = '/' + '/'.join(parts[parts.index(parent_asset_name):])
             latest_v_dir = get_latest_v_dir_from_task_id(task_id=model_task_id)
 
             comps_data[level_path] = {
@@ -117,8 +119,8 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
         # 资产还没发布时 usd_file 不存在，USD 只告警不报错，等它发布完自动生效。
         for env_asset in process_data.get('env_assets_data', []):
             longname = env_asset['longname']
-            env_longname = '|' + parent_asset_name + longname.split(parent_asset_name)[-1]
-            level_path = env_longname.replace('|', '/')
+            parts = longname.split('|')
+            level_path = '/' + '/'.join(parts[parts.index(parent_asset_name):])
 
             comps_data[level_path] = {
                 'usd_path': level_path,

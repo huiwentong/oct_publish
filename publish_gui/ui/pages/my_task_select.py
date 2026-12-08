@@ -159,6 +159,8 @@ class MyTaskSelectPage(QWidget):
     def fill_grid(self, project: SGEntity):
         self._list.clear()
         for task in get_my_project_tasks(project):
+            if task['content'] in ('model_low', 'rigging_low'):
+                continue
             item = QListWidgetItem()
             widget = MyTaskItemWidget(task)
             item.setSizeHint(QSize(0, 52))

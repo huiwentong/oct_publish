@@ -33,13 +33,21 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                 ["id", "content", "step"],
             )
             raw_count = tt.get("task_count")
-            if len(tt_tasks) != raw_count:
+            if len(tt_tasks) != int(raw_count):
                 raise ValueError(
                     "任务模板源任务数量不一致: "
                     f"模板记录 {raw_count}，实际读取 {len(tt_tasks)}"
                 )
 
+            # raise NotImplementedError("任务模板创建功能暂未实现")
+
             for tt_task in tt_tasks:
+                s_task = sg.find_one('Task', [['entity', 'is', shot_entity], ['content', 'is', tt_task['content']]], ['id'])
+                if s_task:
+                    logger.info(
+                        f"Shot {shot_entity['code']} 已存在 {tt_task['content']} 任务 (id={s_task['id']})"
+                    )
+                    continue
                 task_data = {
                     "project": shot_entity["project"],
                     "entity": shot_entity,
@@ -76,7 +84,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                 ['project', 'name_is', project_name.lower()],
                 ['code', 'is', shot_name]
             ]
-            shot = sg.find_one('Shot', s_filter, ['id'])
+            shot = sg.find_one('Shot', s_filter, ['id', 'code', 'project'])
             shot_fields = {
                 'sg_cut_in': cut_in,
                 'sg_cut_out': cut_out,
@@ -90,6 +98,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                 # ---- 已存在：更新 ----
                 sg.update('Shot', shot['id'], shot_fields)
                 logger.info(f"更新 Shot: {shot_name} (id={shot['id']})")
+                create_task_template(sg, 52, shot, logger)
             else:
                 shot_data = {
                     'code': shot_name,
@@ -119,4 +128,5 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                 sg.update('Shot', shot.id, {'sg_status_list': 'omt'})
                 logger.info(f"禁用 Shot: {shot.code} (id={shot.id})")
     except:
+        print(traceback.format_exc())
         return traceback.format_exc()

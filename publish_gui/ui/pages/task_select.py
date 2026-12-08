@@ -156,6 +156,8 @@ class TaskSelectPage(QWidget):
     def _populate(self, entity:SGEntity):
         self._list.clear()
         for task in get_entity_tasks(entity):
+            if task['content'] in ('model_low', 'rigging_low'):
+                continue
             item = QListWidgetItem()
             widget = TaskItemWidget(task)
             item.setSizeHint(QSize(0, 52))

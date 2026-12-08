@@ -15,6 +15,45 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
 根据拆分的镜头表更改/创建镜头信息
     """
     try:
+        def create_task_template(
+            sg,
+            template_id,
+            shot_entity,
+            logger
+        ):
+            tt = sg.find_one(
+                "TaskTemplate",
+                [["id", "is", template_id]],
+                ["id", "code", "entity_type", "projects", "task_count"],
+            )
+
+            tt_tasks = sg.find(
+                "Task",
+                [["task_template", "is", tt]],
+                ["id", "content", "step"],
+            )
+            raw_count = tt.get("task_count")
+            if len(tt_tasks) != raw_count:
+                raise ValueError(
+                    "任务模板源任务数量不一致: "
+                    f"模板记录 {raw_count}，实际读取 {len(tt_tasks)}"
+                )
+
+            for tt_task in tt_tasks:
+                task_data = {
+                    "project": shot_entity["project"],
+                    "entity": shot_entity,
+                    "content": tt_task["content"],
+                    "step": tt_task["step"],
+                }
+                sg.create("Task", task_data)
+                logger.info(
+                    f"为 Shot {shot_entity['code']} 创建 {tt_task['content']} 任务"
+                )
+
+
+
+        
         sg = FastSg().client
         tc = SGEntity('Task', process_data['task_id'])
         seq = tc.entity.tiny_raw()
@@ -60,14 +99,20 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                 }
                 shot_entity  = sg.create('Shot', shot_data)
                 logger.info(f"创建 Shot: {shot_name}")
-                task_data = {
-                    'project': project_entity,
-                    'entity': shot_entity,           
-                    'content': 'editing',
-                    'step': {'type': 'Step', 'id': 200},              
-                }
-                task_entity = sg.create('Task', task_data)
-                logger.info(f"为 Shot {shot_name} 创建 editing 任务 (id={task_entity['id']})")
+
+                # ---- 创建 模板 任务 ----
+                create_task_template(sg, 52, shot_entity, logger)
+
+                # task_data = {
+                #     'project': project_entity,
+                #     'entity': shot_entity,           
+                #     'content': 'editing',
+                #     'step': {'type': 'Step', 'id': 200},              
+                # }
+                # task_entity = sg.create('Task', task_data)
+                # logger.info(f"为 Shot {shot_name} 创建 editing 任务 (id={task_entity['id']})")
+
+
         logger.info(f"开始禁用掉不在拆分表中的镜头")
         for shot in tc.entity.shots:
             if shot.code not in all_shots:

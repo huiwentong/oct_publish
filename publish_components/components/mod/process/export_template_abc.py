@@ -14,12 +14,12 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
             utils = None
         def process():
             template_nodes_map = {
-                '|turntable_3points|cameras|rotate_whole|wholeCam|Whole'                :    'camWhole.abc',
-                '|turntable_3points|cameras|rotate_whole|wholeCam|color_p_whole'        :    'colorpanelsWhole.abc',
-                '|turntable_3points|cameras|rotate_uper|uperCam|Uper'                   :    'camUpper.abc',
-                '|turntable_3points|cameras|rotate_uper|uperCam|color_p_uper'           :    'colorpanelsUpper.abc',
-                '|turntable_3points|cameras|rotate_closeup|closeupCam|Closeup'          :    'camCloseup.abc',
-                '|turntable_3points|cameras|rotate_closeup|closeupCam|color_p_closeup'  :    'colorpanelsCloseup.abc',
+                '|turntable_3points|rotate|cameras|wholeCam|Whole'             :    'camWhole.abc',
+                '|turntable_3points|rotate|cameras|wholeCam|color_p_whole'     :    'colorpanelsWhole.abc',
+                '|turntable_3points|rotate|cameras|uperCam|Uper'               :    'camUpper.abc',
+                '|turntable_3points|rotate|cameras|uperCam|color_p_uper'       :    'colorpanelsUpper.abc',
+                '|turntable_3points|rotate|cameras|closeupCam|Closeup'         :    'camCloseup.abc',
+                '|turntable_3points|rotate|cameras|closeupCam|color_p_closeup' :    'colorpanelsCloseup.abc',
             }
             pm.loadPlugin('AbcExport', quiet=True)
             v_dir_abc = process_data['v_dir_abc']

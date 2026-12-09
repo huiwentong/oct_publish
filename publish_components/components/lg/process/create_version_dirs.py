@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import traceback
-
+from oct.pipeline.path import get_path
 from oct.pipeline import path_acs
 from publish_components.utils.lgt_cmp_publish.files import DEFAULT_FILE_SYSTEM
 from publish_components.utils.lgt_cmp_publish.lgt_processes import (
@@ -18,8 +18,17 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
         if DEFAULT_FILE_SYSTEM.dir_exists(publish_root):
             path_acs.unlock_path(publish_root)
         else:
-            path_acs.make_dirs(publish_root)
-        preview_dir = create_version_dirs(process_data, DEFAULT_FILE_SYSTEM)
+            get_path(
+                'publish',
+                show_name=context['project_name'].upper(),
+                entity_type='Task',
+                id=context['task']['id'],
+                create=True,
+            )
+
+        preview_dir = create_version_dirs(
+            process_data, DEFAULT_FILE_SYSTEM, make_dirs=path_acs.make_dirs
+        )
         path_acs.unlock_path(preview_dir, True)
         return ""
     except Exception:

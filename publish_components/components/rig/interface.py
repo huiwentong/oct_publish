@@ -421,7 +421,7 @@ class CompInterface(InterFace):
     )
 
     tag_list: list = field(
-        default_factory=lambda: [1130, 1129]  # ?
+        default_factory=lambda: [1128, 1131]
     )
 
     downstream_dcc_only: str | None = 'Maya'

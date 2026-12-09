@@ -47,7 +47,7 @@ def publish_context(process_data: dict) -> dict:
     return context
 
 
-def create_version_dirs(process_data: dict, file_system) -> str:
+def create_version_dirs(process_data: dict, file_system, *, make_dirs=None) -> str:
     """Create a new version/preview directory without overwriting a version."""
     context = publish_context(process_data)
     publish_root = str(context.get("publish_root") or "")
@@ -62,8 +62,11 @@ def create_version_dirs(process_data: dict, file_system) -> str:
                 version_dir
             )
         )
-    file_system.ensure_dir(publish_root)
-    file_system.ensure_dir(preview_dir)
+    if make_dirs is None:
+        file_system.ensure_dir(publish_root)
+        file_system.ensure_dir(preview_dir)
+    else:
+        make_dirs(preview_dir)
     if not file_system.dir_exists(preview_dir):
         raise LgtProcessError(
             "Failed to create version preview directory: {}".format(preview_dir)

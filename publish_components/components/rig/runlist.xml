@@ -80,7 +80,7 @@
         <process type="rig" name="export_rigging_usd" mode="Publish"/>
         <process type="gen" name="create_manifest_file" mode="Publish"/>
         <process type="gen" name="lock_v_dir" mode="Dailies"/>
-        <process type="gen" name="create_sg_version" mode="Dailies"/>
+        <process type="rig" name="create_sg_version_with_rig_low" mode="Dailies"/>
         <process type="rig" name="add_timeline_tag" mode="Publish"/>
         <!--update_sg_version，感觉不需要-->
         <!--    <process type="rig" name="update_sg_version" mode="Publish"/>-->

@@ -64,8 +64,6 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
             )
             path_acs.unlock_path(publish_root)
             target_dir = publish_root + '/' + version_name
-            if os.path.lexists(target_dir):
-                raise RuntimeError('camera 版本目录已存在，请检查后重试：{}'.format(target_dir))
             version_dir = target_dir
             preview_path = version_dir + '/preview/' + version_name + '.mov'
             abc_dir = version_dir + '/alembic'

@@ -18,7 +18,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
             proj_name = tc.project_name.lower()
             asset_name = tc.entity_name
             dept = get_step_short_name(tc.step)
-            if dept == "mod":
+            if dept == "mod" and not formated_mov_dic:
                 version_info = process_data.get("sg_version", {})
                 version_id = version_info.get("id")
                 api_module = importlib.import_module("oct_maya.tools.utils.oct_asset_turntable.core.api")
@@ -51,7 +51,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
         # Maya场景 / UE场景资产不做 turntable
         is_scene_asset = get_asset_kind(task_id) in (MAYA_SCENE_TAG, UE_SCENE_TAG)
 
-        if not formated_mov_dic and not is_scene_asset and tc.entity.sg_asset_type.lower() in ["chr", "ch", "prop", "prp"]:
+        if not is_scene_asset and tc.entity.sg_asset_type.lower() in ["chr", "ch", "prop", "prp"]:
             submit_to_deadline_turntable()
 
     except Exception:

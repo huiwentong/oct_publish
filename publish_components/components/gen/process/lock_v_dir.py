@@ -9,7 +9,7 @@ def main(submit_data:dict, process_data:dict, parent_widget=None, logger=None):
 
     try:
         publish_root = process_data.get('publish_root')
-        lock_path(publish_root, True)
+        lock_path(publish_root)
 
         version_dir = process_data.get('version_dir')
         lock_path(version_dir, True)

@@ -90,10 +90,14 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                 raise RuntimeError(error)
             local_path = (version_dir.replace('/', '\\') + '\\'
                           if sys.platform.startswith('win') else version_dir + '/')
+            description = '\n'.join(filter(None, [
+                process_data.get('comment'),
+                '从 model 版本 {} 发布 camera'.format(process_data['version_name']),
+            ]))
             version = sg.create('Version', {
                 'project': project, 'entity': entity,
                 'sg_task': {'type': 'Task', 'id': camera_task_id},
-                'code': version_name, 'description': process_data.get('comment') or '',
+                'code': version_name, 'description': description,
                 'user': user, 'created_by': user, 'sg_version_type': publish_type,
                 'sg_path_to_v_folder': version_dir, 'sg_path_to_movie': preview_path,
                 'sg_version_folder': {

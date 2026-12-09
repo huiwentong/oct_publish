@@ -130,8 +130,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
         # Maya 场景 / UE 场景资产不做 Turntable。
         is_scene_asset = get_asset_kind(task_id) in (MAYA_SCENE_TAG, UE_SCENE_TAG)
         if (
-            not formated_mov_dic
-            and not is_scene_asset
+            not is_scene_asset
             and tc.entity.sg_asset_type.lower() in ("chr", "ch", "prop", "prp")
         ):
             submit_to_deadline_turntable()

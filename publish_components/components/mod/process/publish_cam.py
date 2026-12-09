@@ -43,7 +43,6 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
         if abc_paths:
             # 模型流程已生成合并预览，直接复用，避免相机发布再次拼接。
             source_preview = process_data['v_dir_preview']
-
             task_id = process_data.get('task_id')
             tc = TaskContext(task_id) if task_id else TaskContext.from_env()
             sg = tc.task.sg_client()

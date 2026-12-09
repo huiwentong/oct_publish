@@ -136,5 +136,13 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
         ):
             submit_to_deadline_turntable()
 
+    # except Exception:
+    #     return traceback.format_exc()
+
     except Exception:
-        return traceback.format_exc()
+        error_msg = traceback.format_exc()
+
+        if logger:
+            logger.error("[TT ERROR]\n%s", error_msg)
+
+        raise

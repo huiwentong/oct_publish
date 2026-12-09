@@ -124,7 +124,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
         is_scene_asset = get_asset_kind(task_id) in (MAYA_SCENE_TAG, UE_SCENE_TAG)
         asset_type = str(tc.entity.sg_asset_type or '').lower()
 
-        if not formated_mov_dic and not is_scene_asset and asset_type in ('chr', 'ch', 'prop', 'prp'):
+        if not is_scene_asset and asset_type in ('chr', 'ch', 'prop', 'prp'):
             submit_to_deadline_turntable(tc)
 
     except Exception:

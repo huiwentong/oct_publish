@@ -5,6 +5,8 @@ from oct.pipeline import path_acs
 
 def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None):
     """导出模板相机和调色板 abc"""
+    # 只记录本次成功导出的文件，重试或没有 Maya 时不能复用旧文件。
+    process_data['template_abc_paths'] = []
     try:
         try:
             pm = importlib.import_module("pymel.core")
@@ -38,6 +40,9 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                 pm.AbcExport(
                     j="-frameRange 1 50 -uvWrite -writeColorSets -worldSpace -dataFormat ogawa -root " + node_full + " -file " + abc_path
                 )
+                if not os.path.isfile(abc_path) or not os.path.getsize(abc_path):
+                    raise RuntimeError("模板 ABC 输出失败：{}".format(abc_path))
+                process_data['template_abc_paths'].append(abc_path)
 
         if pm:
             utils.executeInMainThreadWithResult(process)

@@ -21,9 +21,14 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
             if dept == "mod" and not formated_mov_dic:
                 version_info = process_data.get("sg_version", {})
                 version_id = version_info.get("id")
-                api_module = importlib.import_module("oct_maya.tools.utils.oct_asset_turntable.core.api")
-                tt_api = api_module.TurntableAPI()
-                ma_utils = importlib.import_module("maya.utils")
+                try:
+                    api_module = importlib.import_module("oct_maya.tools.utils.oct_asset_turntable.core.api")
+                    tt_api = api_module.TurntableAPI()
+                    ma_utils = importlib.import_module("maya.utils")
+                except Exception:
+                    ma_utils = None
+                    tt_api = None
+
                 if ma_utils and tt_api:
                     info = ma_utils.executeInMainThreadWithResult(
                             lambda :tt_api.render_all_cameras(step=dept, data=None, version_id=version_id,

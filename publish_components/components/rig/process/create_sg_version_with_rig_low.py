@@ -59,7 +59,6 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
 
     try:
         # 1. 准备数据：优先使用提交人，避免农场服务账号成为负责人。
-        logger = logger or logging.getLogger(__name__)
         user = process_data.get('user') or get_user().tiny_raw()
         task_id = process_data.get('task_id')
         tc = TaskContext(task_id) if task_id else TaskContext.from_env()

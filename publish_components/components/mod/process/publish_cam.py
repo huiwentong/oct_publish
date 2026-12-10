@@ -36,7 +36,6 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
             })
         return task['id']
 
-    logger = logger or logging.getLogger(__name__)
     abc_paths = process_data.get('template_abc_paths') or []
     version_dir = None
     try:

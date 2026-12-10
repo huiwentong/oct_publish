@@ -29,8 +29,8 @@ QPushButton {{
 }}
 '''
 
-class PickerListWidget(QtWidgets.QListWidget):
 
+class PickerListWidget(QtWidgets.QListWidget):
     SUPPORTED_EXTENSIONS = {'.bmp', '.jpg', '.mgpkr'}
 
     filesChanged = QtCore.Signal(list)
@@ -116,7 +116,7 @@ class PickerListWidget(QtWidgets.QListWidget):
 
         return result
 
-    def add_files(self, file_paths:list):
+    def add_files(self, file_paths: list):
 
         current_files = {os.path.normcase(os.path.normpath(path)) for path in self.get_files()}
         changed = False
@@ -211,7 +211,6 @@ class PickerListWidget(QtWidgets.QListWidget):
     def dropEvent(self, event):
         mime_data = event.mimeData()
         if mime_data.hasUrls():
-
             file_paths = [
                 url.toLocalFile()
                 for url in mime_data.urls()
@@ -338,8 +337,6 @@ class RigWidget(QtWidgets.QWidget):
         picker_layout.addWidget(self.picker_list)
         main_layout.addWidget(self.picker_widget)
 
-
-
         self.on_pick_current()
         self.do_connections()
         self.collect_picker()
@@ -418,7 +415,34 @@ class RigWidget(QtWidgets.QWidget):
     def collect_picker(self):
         default_dir = self._get_default_picker_dir()
         file_paths = [os.path.join(default_dir, f) for f in os.listdir(default_dir)]
-        self.picker_list.add_files([f.replace('\\', '/') for f in file_paths])
+
+        if self._check_picker_files(file_paths):
+            self.picker_list.add_files([f.replace('\\', '/') for f in file_paths])
+
+    def _check_picker_files(self, picker_files):
+        if not picker_files or len(picker_files) != 5:
+            return False
+
+        mgpkr_l = [f for f in picker_files if f.endswith('.mgpkr')]
+        if len(mgpkr_l) != 1:
+            return False
+
+        if len(set([os.path.basename(f) for f in picker_files])) != len(picker_files):
+            return False
+
+        scene_path = MG().current_scene
+        asset_name = scene_path.split('/')[-1].split('.')[0]
+        picker_file_name = "{}.mgpkr".format(asset_name)
+        file_name_list = ['Body_PkrImage.bmp', 'cloth.jpg', 'face.jpg', 'hair.jpg', 'default.mgpkr', picker_file_name]
+
+        for f in picker_files:
+            if not os.path.exists(f):
+                return False
+
+            file_name = os.path.basename(f)
+            if file_name not in file_name_list:
+                return False
+        return True
 
 
 @dataclass
@@ -446,10 +470,8 @@ class CompInterface(InterFace):
         publish_layout.addWidget(rig_widget)
         self.update_version_num(parent)
 
-
     def gui_post_interface(self):
         pass
-
 
     @staticmethod
     def update_version_num(parent):

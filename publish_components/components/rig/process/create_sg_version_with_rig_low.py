@@ -146,6 +146,8 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
         # 3. 分别创建版本；下游仍使用原任务版本，低绑版本单独记录。
         version_links = []
         for target_task in task_links:
+            if publish_tag_id == 1131:
+                version_data['code'] = version_data['code'].replace('.rigging.', '.rigging_low.')
             version = sg.create('Version', dict(version_data, sg_task=target_task))
             version_link = {'type': 'Version', 'id': version['id']}
             version_links.append(version_link)

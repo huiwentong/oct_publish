@@ -342,6 +342,7 @@ class RigWidget(QtWidgets.QWidget):
 
         self.on_pick_current()
         self.do_connections()
+        self.collect_picker()
 
     def do_connections(self):
         self.ma_pick_btn.clicked.connect(self.on_pick_current)
@@ -367,10 +368,7 @@ class RigWidget(QtWidgets.QWidget):
             self.ma_widget.setDisabled(False)
             self.input_form.update({"ma_file": scene_path})
 
-    def on_pick_picker_files(self):
-        """
-        文件选择窗口支持一次选择多个 spp / mra
-        """
+    def _get_default_picker_dir(self):
         picker_root = "W:/projects/lib/Ani_lib/MG_picker"
         default_template = 'W:/projects/lib/Ani_lib/MG_picker/MK2/default_template'
 
@@ -391,6 +389,13 @@ class RigWidget(QtWidgets.QWidget):
             default_dir = proj_picker_dir
         else:
             default_dir = picker_root
+        return default_dir
+
+    def on_pick_picker_files(self):
+        """
+        文件选择窗口支持一次选择多个 spp / mra
+        """
+        default_dir = self._get_default_picker_dir()
 
         file_paths, _ = QtWidgets.QFileDialog.getOpenFileNames(
             self,
@@ -409,6 +414,11 @@ class RigWidget(QtWidgets.QWidget):
 
     def on_picker_files_changed(self, file_paths):
         self.input_form["submit_picker_files"] = [f.replace('\\', '/') for f in file_paths]
+
+    def collect_picker(self):
+        default_dir = self._get_default_picker_dir()
+        file_paths = [os.path.join(default_dir, f) for f in os.listdir(default_dir)]
+        self.picker_list.add_files([f.replace('\\', '/') for f in file_paths])
 
 
 @dataclass

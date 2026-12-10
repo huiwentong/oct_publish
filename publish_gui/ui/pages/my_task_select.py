@@ -3,7 +3,7 @@ Page 0 - My Tasks
 """
 from qtpy.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QPushButton,
-    QLabel, QListWidget, QListWidgetItem, QFrame,
+    QLabel, QLineEdit, QListWidget, QListWidgetItem, QFrame,
 )
 from qtpy.QtCore import Qt, Signal, QSize # type: ignore
 from publish_gui.ui.theme import Color, font_header
@@ -97,6 +97,26 @@ class MyTaskSelectPage(QWidget):
         outer.addWidget(header)
         outer.addSpacing(16)
 
+        search_row = QHBoxLayout()
+        self._search_edit = QLineEdit()
+        self._search_edit.setPlaceholderText(
+            "Search tasks by name, entity, step, status, or version..."
+        )
+        self._search_edit.setClearButtonEnabled(True)
+        self._search_edit.setAccessibleName("Search tasks")
+        self._search_edit.textChanged.connect(self._apply_task_filter)
+        search_row.addWidget(self._search_edit, 1)
+
+        self._filter_status = QLabel("")
+        self._filter_status.setStyleSheet(
+            f"color: {Color.TEXT_MUTED}; font-size: 9pt;"
+        )
+        self._filter_status.setMinimumWidth(110)
+        self._filter_status.setAlignment(Qt.AlignmentFlag.AlignRight)
+        search_row.addWidget(self._filter_status)
+        outer.addLayout(search_row)
+        outer.addSpacing(8)
+
         self._list = QListWidget()
         self._list.setStyleSheet(
             f"QListWidget {{"
@@ -167,8 +187,63 @@ class MyTaskSelectPage(QWidget):
             self._list.addItem(item)
             self._list.setItemWidget(item, widget)
         self._list.clearSelection()
-        
 
+        self._selected = None
+        self._next_btn.setEnabled(False)
+        self._selected_label.setText("")
+        self._search_edit.clear()
+        self._apply_task_filter("")
+
+    @staticmethod
+    def _task_matches(task: dict, query: str) -> bool:
+        terms = query.casefold().split()
+        if not terms:
+            return True
+
+        entity = task.get('entity') or {}
+        step = task.get('step') or {}
+        last_version = task.get('sg_last_version') or {}
+        searchable_values = (
+            task.get('content'),
+            entity.get('name') if isinstance(entity, dict) else None,
+            step.get('name') if isinstance(step, dict) else None,
+            task.get('sg_status_list'),
+            last_version.get('name') if isinstance(last_version, dict) else None,
+        )
+        searchable_text = " ".join(
+            str(value) for value in searchable_values if value is not None
+        ).casefold()
+        return all(term in searchable_text for term in terms)
+
+    def _apply_task_filter(self, text: str):
+        selected_items = self._list.selectedItems()
+        visible_count = 0
+
+        for row in range(self._list.count()):
+            item = self._list.item(row)
+            widget = self._list.itemWidget(item)
+            task = widget.task if widget is not None else {}
+            matches = self._task_matches(task, text)
+            item.setHidden(not matches)
+            if matches:
+                visible_count += 1
+
+        if any(item.isHidden() for item in selected_items):
+            self._list.clearSelection()
+            self._list.setCurrentItem(None)
+            self._on_selection_changed(None)
+
+        if not text.strip():
+            self._filter_status.setText("")
+            self._filter_status.setToolTip("")
+        elif visible_count:
+            self._filter_status.setText(
+                f"{visible_count} task{'s' if visible_count != 1 else ''}"
+            )
+            self._filter_status.setToolTip(f"{visible_count} matching tasks")
+        else:
+            self._filter_status.setText("No matches")
+            self._filter_status.setToolTip("No tasks match the current search")
 
     def _on_selection_changed(self, item):
         # if not previous: return

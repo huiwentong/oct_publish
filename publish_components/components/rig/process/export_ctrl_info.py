@@ -13,7 +13,45 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
 整理rig文件
     """
     try:
+        def check_unreadable_attributes_like_nemo_scene_collect(root_group="Root_grp"):
+            """
+            由于 nemo.filter.scene_collect 会报错，这里做一个预先检查，
+            和 nemo.filter.scene_collect 的过滤方法一样，尝试能不能读取到，
+            如果有问题就报错
+            """
+            if not cmds.objExists(root_group):
+                return u"{} 组不存在".format(root_group)
+            all_children = cmds.listRelatives(
+                root_group,
+                allDescendents=True,
+                path=True
+            ) or []
+            checked = set()
+            problems = []
+            for node in all_children:
+                if cmds.nodeType(node) != "nurbsCurve":
+                    continue
+                parents = cmds.listRelatives(node, parent=True, path=True)
+                if not parents:
+                    continue
+                ctrl = parents[0]
+                if ctrl in checked:
+                    continue
+                checked.add(ctrl)
+                _attributes = (cmds.listAttr(ctrl, k=True) or []) + \
+                              (cmds.listAttr(ctrl, cb=True) or [])
+                for attr in _attributes:
+                    plug = "{}.{}".format(ctrl, attr)
+                    try:
+                        cmds.getAttr(plug)
+                    except Exception as e:
+                        raise RuntimeError(
+                            "发现不能被读取的属性，已中断检查：{}，错误信息：{}".format(plug, str(e))
+                        )
+            return True
+
         def getRigInfo():
+            check_unreadable_attributes_like_nemo_scene_collect("Root_grp")
             allTrans = cmds.listRelatives("Rig_grp", ad=1, c=1, ni=1, type="transform", path=1)
 
             keyables = scene_collect.get_controllers("*")

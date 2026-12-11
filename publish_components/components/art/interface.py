@@ -424,8 +424,8 @@ class CompInterface(InterFace):
             content = version_name.split('.')[2]
 
             sg = FastSg().client
-            mk2edit_last_version_num = self.get_latest_version(sg, "mk2edit", entity_code, step_short_name, content)
-            mk2_last_version_num = self.get_latest_version(sg, "mk2", entity_code, step_short_name, content)
+            mk2edit_last_version_num = self.get_latest_version(sg, "mk2edit", entity_code, content)
+            mk2_last_version_num = self.get_latest_version(sg, "mk2", entity_code, content)
 
             print("mk2edit_last_version_num : {}".format(mk2edit_last_version_num))
             print("mk2_last_version_num : {}".format(mk2_last_version_num))
@@ -438,27 +438,33 @@ class CompInterface(InterFace):
         except:
             print(traceback.format_exc())
 
-    def get_latest_version(self, sg, project_name, entity_code, step_short_name, content):
+    def get_latest_version(self, sg, project_name, entity_code, content):
         last_version_num = ""
 
         project = sg.find_one("Project", [["name", "is", project_name]], ["id", "name"])
         if not project:
             print("Project not found: %s" % project_name)
             return last_version_num
+        if content in ["design", "concept"]:
+            entity = sg.find_one("Asset",
+                                 [["project", "is", project],
+                                  ["code", "is", entity_code]],
+                                 ["id"])
+        elif content in ["colorkey", "efxdesign"]:
+            entity = sg.find_one("Shot",
+                                 [["project", "is", project],
+                                  ["code", "is", entity_code]],
+                                 ["id"])
 
-        entity = sg.find_one("Asset",
-                             [["project", "is", project],
-                              ["code", "is", entity_code]],
-                             ["id"])
-        if not entity:
+        else:
             return last_version_num
 
         # Step 是站点级实体，只能按 short_name 查，不能带 project 过滤
         step = sg.find_one("Step",
-                           [["short_name", "is", step_short_name]],
+                           [["id", "is", 129]],
                            ["id", "short_name"])
         if not step:
-            print("Step not found: %s" % step_short_name)
+            print("Step id not found: 129")
             return last_version_num
 
         # step 此时是 {"type": "Step", "id": xx, "short_name": "art"}

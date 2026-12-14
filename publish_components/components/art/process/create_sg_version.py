@@ -51,26 +51,31 @@ def create_art_version(sg, project_dict, entity_dict, sg_task_dict, version_name
 
 
 def get_mk2edit_art_version_data(sg, tc, process_data: dict):
+    mk2edit_project =  {"type": "Project", "id": 142, }
     task_id = process_data.get("task_id")
     entity = sg.find_one(tc.entity.type, [
         ["project", "name_is", "mk2edit"],
         ["code", "is", tc.entity.code]])
     content = sg.find_one("Task", [["id", "is", task_id]], ["content"])["content"]
+    step = {"type": "Step", "id": tc.step.id}
 
     task = sg.find_one("Task", [
         ["project", "name_is", "mk2edit"],
         ["entity", "is", entity],
         ["content", "is", content],
-        ["step", "is", {"type": "Step", "id": tc.step.id}],
+        ["step", "is", step],
     ])
     if not task:
-        return u"未找到 {} - {} - {} - {}".format(
-            tc.entity.type, tc.entity.code, content, tc.step.code)
+        task_data = {
+            "project": mk2edit_project,
+            "content": content,
+            "entity": entity,
+            "step": step,
+        }
+        task = sg.create("Task", task_data)
+        print("CREATE TASK - {}".format(str(task_data)))
 
-    project_dict = {"id": 142, "type": "Project"}
-    entity_dict = {"id": entity["id"], "type": entity["type"]}
-    sg_task_dict = {"id": task["id"], "type": "Task"}
-    return project_dict, entity_dict, sg_task_dict
+    return mk2edit_project, entity, task
 
 
 def upload_art_preview(sg, tc, v_info, v_dir_preview, logger):
@@ -151,7 +156,11 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
         if tc.project.id == 129:
             # 如果是 [MK2] 的版本，需要发布到 [MK2EDIT] 中
             logger.info("是 [MK2] 的版本，需要发布到 [MK2EDIT]")
-            project_dict, entity_dict, sg_task_dict = get_mk2edit_art_version_data(sg, tc, process_data)
+            art_version_data = get_mk2edit_art_version_data(sg, tc, process_data)
+            if art_version_data is None:
+                return u"未找到 {} - {} - {}".format(
+                    tc.entity.type, tc.entity.code, tc.step.code)
+            project_dict, entity_dict, sg_task_dict = art_version_data
             v_info = create_art_version(sg, project_dict, entity_dict, sg_task_dict, version_name, process_data,
                                         comment, user, publish_mode, version_dir, v_dir_preview, local_path)
             process_data['sg_version'] = {'type': 'Version', 'id': v_info['id']}

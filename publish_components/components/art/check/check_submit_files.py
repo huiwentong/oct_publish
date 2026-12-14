@@ -11,7 +11,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
     try:
         error_list = []
         main_art_file = submit_data.get("main_art_file", "")
-        other_art_files = submit_data.get("other_art_files", [])
+        other_art_files = [f for f in submit_data.get("other_art_files", []) if f]
         if not os.path.exists(str(main_art_file)):
             error_list.append(main_art_file)
 

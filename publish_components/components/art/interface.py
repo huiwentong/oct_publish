@@ -446,11 +446,16 @@ class CompInterface(InterFace):
             print("Project not found: %s" % project_name)
             return last_version_num
         if content in ["design", "concept"]:
+            # Asset 的 美术 step 是 129 - 美术
+            step = {"id": 129, "type": "Step"}
             entity = sg.find_one("Asset",
                                  [["project", "is", project],
                                   ["code", "is", entity_code]],
                                  ["id"])
+
         elif content in ["colorkey", "efxdesign"]:
+            # Shot 的 美术 step 是 237 - Art
+            step = {"id": 237, "type": "Step"}
             entity = sg.find_one("Shot",
                                  [["project", "is", project],
                                   ["code", "is", entity_code]],
@@ -459,15 +464,6 @@ class CompInterface(InterFace):
         else:
             return last_version_num
 
-        # Step 是站点级实体，只能按 short_name 查，不能带 project 过滤
-        step = sg.find_one("Step",
-                           [["id", "is", 129]],
-                           ["id", "short_name"])
-        if not step:
-            print("Step id not found: 129")
-            return last_version_num
-
-        # step 此时是 {"type": "Step", "id": xx, "short_name": "art"}
         task = sg.find_one("Task",
                            [["project", "is", project],
                             ["entity", "is", entity],

@@ -29,7 +29,8 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
             try:
                 # 只动 copy_asb_asset_images 处理过的节点 —— 没拷过去的贴图指过去就是死链。
                 # 必须写绝对路径：农场端打开 source.ma 时不设 Maya 工程，相对路径解析不到
-                for node in pm.ls(type=['file', 'aiImage']):
+                # 分开查：mtoa 没加载时 aiImage 是未知类型，合在一个列表里查会连 file 一起返回空
+                for node in pm.ls(type='file') + pm.ls(type='aiImage'):
                     attr_name = TEXTURE_NODE_ATTRS.get(node.type())
                     if not attr_name:
                         continue

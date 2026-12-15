@@ -13,7 +13,8 @@ def main(submit_data:dict, process_data:dict, parent_widget=None, logger=None):
             name_pattern = re.compile(r'^[A-Za-z0-9_.-]+$')
             folder_pattern = re.compile(r'^[A-Za-z0-9_.:\\/-]+$')
             errs = ''
-            for n_f in pm.ls(type=['file', 'aiImage']):
+            # 分开查：mtoa 没加载时 aiImage 是未知类型，合在一个列表里查会连 file 一起返回空
+            for n_f in pm.ls(type='file') + pm.ls(type='aiImage'):
                 try:
                     tex_path = n_f.fileTextureName.get()
                 except:

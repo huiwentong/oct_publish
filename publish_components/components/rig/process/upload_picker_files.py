@@ -36,7 +36,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
         for file in submit_picker_files:
             source = file.replace('\\', '/')
             file_name = os.path.basename(source)
-            target = asset_picker_dir + '/' + str(file_name)
+            target = asset_picker_dir + '/' + str(file_name).replace("default", asset_name)
             logger.info("{} -> {}".format(source, target))
 
             if source.endswith(".mgpkr"):

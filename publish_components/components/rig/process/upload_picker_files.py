@@ -42,7 +42,8 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
             if source.endswith(".mgpkr"):
                 # 先用 shutil.move 移动+改名，再用 ElementTree 修改内容
                 target = asset_picker_dir + '/' + "{}.mgpkr".format(asset_name)
-                shutil.move(source, target)
+                if source.lower().replace("\\", "/") != target.lower().replace("\\", "/"):
+                    shutil.copy2(source, target)
                 tree = ET.parse(target)
                 root = tree.getroot()
                 namespace_tag = root.find("namespace")

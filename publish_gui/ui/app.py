@@ -12,6 +12,8 @@ from publish_core.cli import PublishCli
 from publish_core.log.core import PublishLog
 from publish_core.cli import PublishCli, get_user
 from publish_core.database.entity import SGEntity
+from publish_components.utils.sg_helper import (
+    get_asset_kind, MAYA_SCENE_TAG, UE_SCENE_TAG, DEFAULT_ASSET_TAG)
 from publish_gui.ui.theme import Color, STYLESHEET
 from publish_gui.ui.widgets import StepNavBar, ToolBar, LoadingOverlay
 from publish_gui.ui.dialogs import LogDialog, HistoryDialog
@@ -26,9 +28,33 @@ from publish_gui.ui.pages import (
 )
 
 
+def build_window_title(task_entity, log):
+    """拼窗口标题：项目 - entity - 任务名(task_id)，PROP 资产后面再加资产类别。
+
+    会查 SG，放在后台线程里调。类别读取失败只写日志，不影响发布。
+    """
+    # SG 链接字段自带 name，不用额外查询
+    task = task_entity.raw()
+    entity = task.get('entity') or {}
+    parts = [(task.get('project') or {}).get('name', ''), entity.get('name', ''),
+             f"{task.get('content') or ''}({task_entity.id})"]
+
+    if entity.get('type') == 'Asset' and task_entity.entity.sg_asset_type == 'PROP':
+        try:
+            parts.append({
+                MAYA_SCENE_TAG: 'Maya场景',
+                UE_SCENE_TAG: 'UE场景',
+                DEFAULT_ASSET_TAG: '默认道具',
+            }[get_asset_kind(task_entity.id)])
+        except Exception:
+            log.error(traceback.format_exc())
+            parts.append('类别读取失败')
+    return ' - '.join(['Publish Manager'] + parts)
+
+
 class PublishCliWorker(QObject):
     """Creates PublishCli in a background thread so the GUI stays responsive."""
-    finished = Signal(object)  # emits PublishCli instance
+    finished = Signal(object, str)  # PublishCli 实例, 窗口标题
     error = Signal(str)
 
     def __init__(self, user, task_id, publish_type, widget, log, parent=None, dcc=None):
@@ -54,7 +80,7 @@ class PublishCliWorker(QObject):
             if cli.task_entity:
                 load = cli.task_entity.sg_last_version
 
-            self.finished.emit(cli)
+            self.finished.emit(cli, build_window_title(cli.task_entity, self._log))
         except Exception as e:
             self._log.error(traceback.format_exc())
             self.error.emit(str(e))
@@ -223,11 +249,12 @@ class MainWindow(QDialog):
         self._thread.finished.connect(self._thread.deleteLater)
         self._thread.start()
 
-    def _on_cli_ready(self, cli):
+    def _on_cli_ready(self, cli, title):
         """Called on main thread when PublishCli (except interface) is ready.
         Rebuild the interface on the main thread with the real widget parent.
         """
         self._cli:PublishCli = cli
+        self.setWindowTitle(title)
         self._form_page.build_info_page(self._cli)
         self._cli.init_interface_parent(self._form_page)
         if not self._cli.task_entity or not self.log:

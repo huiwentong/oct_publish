@@ -36,17 +36,20 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
         for file in submit_picker_files:
             source = file.replace('\\', '/')
             file_name = os.path.basename(source)
-            target = asset_picker_dir + '/' + str(file_name).replace("default", asset_name)
+            target = asset_picker_dir + '/' + str(file_name)
             logger.info("{} -> {}".format(source, target))
 
             if source.endswith(".mgpkr"):
-                tree = ET.parse(source)
+                # 先用 shutil.move 移动+改名，再用 ElementTree 修改内容
+                target = asset_picker_dir + '/' + "{}.mgpkr".format(asset_name)
+                shutil.move(source, target)
+                tree = ET.parse(target)
                 root = tree.getroot()
                 namespace_tag = root.find("namespace")
                 if namespace_tag is not None and namespace_tag.text != asset_name:
                     namespace_tag.text = asset_name
                     tree.write(target, encoding='utf-8', xml_declaration=True)
-                    continue
+                continue
 
             if source == target:
                 logger.info("源与目标一样，跳过")

@@ -365,6 +365,32 @@ class RigWidget(QtWidgets.QWidget):
             self.ma_widget.setDisabled(False)
             self.input_form.update({"ma_file": scene_path})
 
+    def _get_default_picker_files(self, picker_dir):
+        scene_path = MG().current_scene
+        if not scene_path:
+            return []
+        asset_name = scene_path.split('/')[-1].split('.')[0]
+        valid_picker_files = ["Body_PkrImage.bmp", "cloth.jpg", "face.jpg", "hair.jpg"]
+        file_paths = []
+        mgpkr_found = False
+        if os.path.isdir(picker_dir):
+            for file in os.listdir(picker_dir):
+                # 先遍历一遍，把 {asset_name}.mgpkr 的收进来
+                if file == "{}.mgpkr".format(asset_name):
+                    mgpkr_found = True
+                    file_paths.append(os.path.join(picker_dir, file))
+
+            for file in os.listdir(picker_dir):
+                if file.endswith(".mgpkr"):
+                    if not mgpkr_found and file in ["{}.mgpkr".format(asset_name), "default.mgpkr"]:
+                        file_paths.append(os.path.join(picker_dir, file))
+                        mgpkr_found = True
+
+                elif file in valid_picker_files:
+                    file_paths.append(os.path.join(picker_dir, file))
+
+        return file_paths
+
     def _get_default_picker_dir(self):
         picker_root = "W:/projects/lib/Ani_lib/MG_picker"
         default_template = 'W:/projects/lib/Ani_lib/MG_picker/MK2/default_template'
@@ -414,7 +440,7 @@ class RigWidget(QtWidgets.QWidget):
 
     def collect_picker(self):
         default_dir = self._get_default_picker_dir()
-        file_paths = [os.path.join(default_dir, f) for f in os.listdir(default_dir)]
+        file_paths = self._get_default_picker_files(default_dir)
 
         if self._check_picker_files(file_paths):
             self.picker_list.add_files([f.replace('\\', '/') for f in file_paths])

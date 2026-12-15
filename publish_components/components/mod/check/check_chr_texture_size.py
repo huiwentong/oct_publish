@@ -14,7 +14,8 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
 
         def _check():
             error_list = []
-            for node in pm.ls(type=['file', 'aiImage']):
+            # 分开查：mtoa 没加载时 aiImage 是未知类型，合在一个列表里查会连 file 一起返回空
+            for node in pm.ls(type='file') + pm.ls(type='aiImage'):
                 if pm.referenceQuery(node, isNodeReferenced=True):
                     continue
                 try:

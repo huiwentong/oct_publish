@@ -194,7 +194,8 @@ def collect_components(entity_name: str) -> dict:
 def scene_texture_paths() -> list:
     """Read all scene file/aiImage texture patterns, preserving sequence and UDIM tokens."""
     paths = []
-    for node in cmds.ls(type=['file', 'aiImage']) or []:
+    # 分开查：mtoa 没加载时 aiImage 是未知类型，合在一个列表里查会连 file 一起返回空
+    for node in cmds.ls(type='file') + cmds.ls(type='aiImage'):
         if cmds.nodeType(node) == 'file':
             path = cmds.getAttr(node + '.computedFileTextureNamePattern')
         else:

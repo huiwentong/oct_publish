@@ -212,7 +212,26 @@ def check_prefix_parts(prefix, asset_name):
     return ''
 
 
-def check_group_name(longname):
+def is_prop_batch(root_longname):
+    """
+    判断当前场景是不是用 prop_all 批量发布 Prop，规则由 ASB场景拆分管理器 提供。
+
+    Args:
+        root_longname: str, 根层级的 longname
+
+    Returns:
+        bool, 符合时返回 True，此时 Prop 的命名不需要带父级缩写前缀。
+        没有装拆分管理器，或版本较旧没有这个接口时返回 False，按原规则检查
+    """
+    try:
+        from oct_maya.tools.mod.asb_split_tool.api import is_prop_batch as tool_is_prop_batch
+    except ImportError:
+        return False
+
+    return tool_is_prop_batch(root_path=root_longname)
+
+
+def check_group_name(longname, skip_prefix=False):
     """
     传入参数longname, 比如 |city_all|ct_dimian|ct_dm_cube|ct_dm_cb_box
     判断该层级的命名是否符合规范。(规范: 子层的命名前缀，必须是父层级的名称简写，
@@ -222,7 +241,9 @@ def check_group_name(longname):
 
     Args:
         longname: str, 节点longname
-    
+        skip_prefix: bool, 只校验字符，不校验下划线数量和父级缩写前缀，
+            用于 prop_all 批量发布 Prop，见 is_prop_batch
+
     Returns:
         bool, 符合规范返回True, 否则错误信息的字符串
         str, 错误信息
@@ -233,6 +254,9 @@ def check_group_name(longname):
     for node in nodes:
         if not re.match(r'^[a-z_]+$', node):
             return u"节点 {0} 命名只能是小写字母和下划线，不能有大写和数字".format(node)
+
+    if skip_prefix:
+        return True
 
     top = nodes[0]
     asset_name = top[:-4] if top.endswith('_all') else top

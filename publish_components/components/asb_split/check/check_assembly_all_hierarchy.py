@@ -65,8 +65,11 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                         u"请检查根层级下的内容和 ASB场景拆分管理器 中的标记".format(
                             asset_name, root_type)), None, None
 
+            # prop_all 专门用来批量发布 Prop，最后不组装ASB，Prop 名不需要带父级缩写前缀
+            skip_prefix = get_asb_nodes.is_prop_batch(asb_root.longName())
+
             for group in assets_dict_all:
-                result = get_asb_nodes.check_group_name(longname=group)
+                result = get_asb_nodes.check_group_name(longname=group, skip_prefix=skip_prefix)
                 if result is not True:
                     return result, None, None
 

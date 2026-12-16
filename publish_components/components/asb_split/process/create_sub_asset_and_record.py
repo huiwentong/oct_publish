@@ -20,9 +20,11 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
     # ！！本组件会往 ShotGrid 写数据，重跑前请留意 ！！
     #   1. 为每个拆分出来的层级创建 Asset（已存在则复用），打上「ASB自动拆分」标签，
     #      并把父 ASB 的场景标签（Maya场景 / UE场景）一并打上
-    #   2. 为每个资产创建 model 任务（已存在则复用）
-    #   3. 覆盖式更新每个 ASB 资产的 assets 字段（子资产 + ENV 占位）
-    # 创建部分是幂等的，重跑不会产生重复资产；第 3 步是覆盖写，
+    #   2. 创建任务：ASB 只建 model，PROP 建 model、rigging 和 texture。
+    #      已有资产只在缺 model 任务时补一个，不补其它任务
+    #   3. 主 ASB 参与发布时，把它的资产组别（sg_classify_code）填到所有子资产上
+    #   4. 覆盖式更新每个 ASB 资产的 assets 字段（子资产 + ENV 占位）
+    # 创建部分是幂等的，重跑不会产生重复资产；第 4 步是覆盖写，
     # 所以 ENV 占位必须和子资产一起提交，否则会把已有的关联清掉。
     #
     # 依赖 check_assembly_all_hierarchy 写入的 gen_asset_data，
@@ -37,6 +39,18 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                 sg_tag = Tag.create(name=tag_name)
                 logger.info(u"创建标签: {0} (id={1})".format(tag_name, sg_tag.id))
             return sg_tag
+
+        def create_task(sg_asset, content, step_id, user):
+            sg_task = Task.create(
+                project={'type': 'Project', 'id': sg_asset.project.id},
+                content=content,
+                entity={'type': 'Asset', 'id': sg_asset.id},
+                step={'type': 'Step', 'id': step_id},
+                created_by=user,
+            )
+            logger.info(u"创建 {0} 任务: {1} (id={2})".format(
+                content, sg_asset.code, sg_task.id))
+            return sg_task
 
         def get_asset_or_create(asset_name, asset_type, project, user):
             if asset_type not in ('ASB', 'PROP'):
@@ -66,6 +80,9 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                     created_by=user,
                 )
                 logger.info(u"创建资产: {0} (id={1})".format(asset_name, sg_asset.id))
+                if asset_type == 'PROP':
+                    create_task(sg_asset, 'rigging', 15, user)      # 15 = 绑定
+                    create_task(sg_asset, 'texture', 16, user)      # 16 = Texture
 
             # 给子资产打两个标签：
             #   「ASB自动拆分」—— 标记这批资产是自动生成的，便于之后在 SG 上检索
@@ -98,15 +115,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                         sg_asset.code, task.id))
                     return task
 
-            sg_task = Task.create(
-                project={'type': 'Project', 'id': sg_asset.project.id},
-                content='model',
-                entity={'type': 'Asset', 'id': sg_asset.id},
-                step={'type': 'Step', 'id': 14},
-                created_by=user,
-            )
-            logger.info(u"创建 model 任务: {0} (id={1})".format(sg_asset.code, sg_task.id))
-            return sg_task
+            return create_task(sg_asset, 'model', 14, user)     # 14 = mod
 
         # 父 ASB 打的是哪个场景标签，子资产就跟着打哪个；父 ASB 本身没打标签时
         # get_asset_kind 会回退成 UE_SCENE_TAG，这里同样照搬，保证父子判定一致
@@ -119,7 +128,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
         user = process_data["user"]
         project = {'type': 'Project', 'id': tc.project_id}
 
-        # 创建所有子资产（ASB 和 PROP）及其 model 任务
+        # 创建所有子资产（ASB 和 PROP）及其任务
         for asset_name, asset_info in gen_asset_data.items():
             sg_asset = get_asset_or_create(asset_name=asset_name,
                                            asset_type=asset_info['asset_type'],
@@ -129,6 +138,26 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
 
             gen_asset_data[asset_name]['id'] = sg_asset.id
             gen_asset_data[asset_name]['model_task_id'] = sg_task.id
+
+        # 主 ASB 参与发布时，子资产的资产组别跟主 ASB 保持一致，已有的不同值会被覆盖。
+        # 主 ASB 不发布（如 prop_all 批量发布 Prop、指定单独提交）时不处理
+        main_asb_info = gen_asset_data.get(tc.entity_name)
+        if main_asb_info:
+            classify_code = Asset.get(id=main_asb_info['id'],
+                                      fields=['sg_classify_code']).sg_classify_code
+            if not classify_code:
+                logger.warning(u"主 ASB {0} 没有填写资产组别，子资产的资产组别保持不变".format(
+                    tc.entity_name))
+            else:
+                for asset_name, asset_info in gen_asset_data.items():
+                    sg_asset = Asset.get(id=asset_info['id'], fields=['sg_classify_code'])
+                    old_code = sg_asset.sg_classify_code
+                    if old_code == classify_code:
+                        continue
+                    sg_asset.sg_classify_code = classify_code
+                    sg_asset.save()
+                    logger.info(u"{0} 资产组别: {1} -> {2}".format(
+                        asset_name, old_code or u"空", classify_code))
 
         # ENV 占位不建资产，但要和拆分出来的子资产一起 link 到父 ASB 上，
         # 否则下面覆盖式的 assets 更新会把 ENV 的关联关系清掉。

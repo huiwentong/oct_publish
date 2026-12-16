@@ -12,14 +12,22 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
     try:
         def process():
             trace_data = process_data.get('trace_data') or {}
-            n_root = process_data.get("root", '|Root_grp')
-            if pm.objExists(n_root):
+            default_root = '|Root_grp'
+            n_root = process_data.get("root", default_root)
+            if isinstance(n_root, pm.nt.DagNode):
+                try:
+                    n_root = n_root.longName()
+                except (RuntimeError, pm.MayaNodeError):
+                    n_root = default_root
+                    if logger:
+                        logger.warning(f"根节点引用已失效，尝试使用 {default_root}")
 
+            if pm.objExists(n_root):
                 n_root = pm.PyNode(n_root)
                 extra_attrs = pm.listAttr(n_root, userDefined=True)
                 for attr in extra_attrs:
                     trace_data[attr] = n_root.getAttr(attr).replace("\\", "/")
-            else:
+            elif logger:
                 logger.warning(u"找不到最高层级的组 {}".format(n_root))
 
             version_dir = process_data['version_dir']

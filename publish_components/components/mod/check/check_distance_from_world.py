@@ -9,7 +9,7 @@ from publish_components.utils.sg_helper import get_asset_kind, DEFAULT_ASSET_TAG
 def main(submit_data:dict, process_data:dict, parent_widget=None, logger=None):
     """
     检查模型离世界坐标距离（用世界空间包围盒计算）
-    如果该模型为场景元素不进入绑定，请联系制片标记绑定任务状态为弃用
+    如果该模型为场景元素，请在 SG 资产上打「Maya场景」或「UE场景」标签
     """
     try:
         task_id = process_data['task_id']
@@ -55,7 +55,7 @@ def main(submit_data:dict, process_data:dict, parent_widget=None, logger=None):
                 print('离原点最近距离: {}'.format(dist))
 
                 if dist > 500:
-                    msg = "模型距离世界中心距离为{}, 大于500 \n如果该模型为场景元素不进入绑定，请联系制片将该任务的rig状态在SG上改成弃用".format(dist)
+                    msg = "模型距离世界中心距离为{}, 大于500 \n如果该模型为场景元素，请在 SG 资产上打「Maya场景」或「UE场景」标签后重新检查".format(dist)
                     return msg
     except:
         return traceback.format_exc()

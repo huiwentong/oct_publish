@@ -159,6 +159,14 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                     logger.info(u"{0} 资产组别: {1} -> {2}".format(
                         asset_name, old_code or u"空", classify_code))
 
+        # prop_all 批量发布 Prop 时，把本次发布的 Prop 名单加到版本描述后面，由 create_sg_version 拼接
+        is_prop_batch = utils.executeInMainThreadWithResult(
+            lambda: get_asb_nodes.is_prop_batch(root.longName()))
+        if is_prop_batch:
+            title = u'本次发布的Prop（{0}个）'.format(len(gen_asset_data))
+            prop_names = u'、'.join(gen_asset_data)
+            process_data.setdefault('auto_description', {}).update({title: prop_names})
+
         # ENV 占位不建资产，但要和拆分出来的子资产一起 link 到父 ASB 上，
         # 否则下面覆盖式的 assets 更新会把 ENV 的关联关系清掉。
         # 读节点 notes 要走主线程

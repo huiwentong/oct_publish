@@ -42,7 +42,8 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
             sg = FastSg().client
             rigging_id = sg.find_one('Task', filters=filters, fields=fields)['id']
             rigging_tc = TaskContext(rigging_id)
-            rigging_latest_version = rigging_tc.task.latest_published_version.code
+            latest_v = rigging_tc.task.latest_published_version.code.split('.')[-1]
+            rigging_latest_version = '{}.rig.rigging.{}'.format(entity_name, latest_v)
             rigging_latest_ma = os.path.join(
                 rigging_tc.get_publish_dir(), rigging_latest_version, entity_name + '.ma').replace('\\', '/')
             rigging_publish_ma = os.path.join(

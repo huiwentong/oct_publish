@@ -34,7 +34,7 @@ def main(submit_data:dict, process_data:dict, parent_widget=None, logger=None):
             _temp_version_name = version_name.replace("绑定", "rig")
 
             if context_info:
-                if context_info['disk'] == 'W:':
+                if context_info['disk'].upper() == 'W:':
                     if context_info['entity_code'] != tc.entity_name.lower():
                         return u"当前资产名称不规范，请确认大小写"
                     if context_info['proj'].lower() == tc.project_name.lower() and \

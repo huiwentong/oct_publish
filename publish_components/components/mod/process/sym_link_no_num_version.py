@@ -125,7 +125,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
         elif publish_type.lower() == 'dailies':
             if has_publish_v():
                 abc_names = ['camWhole.abc', 'colorpanelsWhole.abc', 'camUpper.abc', 'colorpanelsUpper.abc',
-                             'camCloseup.abc', 'colorpanelsCloseup.abc',]
+                             'camCloseup.abc', 'colorpanelsCloseup.abc', 'camera_pivots.json']
                 src_files = [Path(src) / "alembic" / name for name in abc_names]
                 missing = [str(src_file) for src_file in src_files if not src_file.is_file()]
                 if not missing:

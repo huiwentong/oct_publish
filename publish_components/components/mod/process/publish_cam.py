@@ -83,6 +83,8 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                 raise RuntimeError(error)
             for source in abc_paths:
                 shutil.copy2(source, os.path.join(abc_dir, os.path.basename(source)))
+            if process_data.get('camera_pivots_path'):
+                shutil.copy2(process_data['camera_pivots_path'], os.path.join(abc_dir, 'camera_pivots.json'))
 
             error = sym_link_no_num_version.main(submit_data, camera_data, parent_widget, logger)
             if error:

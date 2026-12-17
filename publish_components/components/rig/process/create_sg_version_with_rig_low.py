@@ -145,9 +145,13 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
         # 3. 分别创建版本；下游仍使用原任务版本，低绑版本单独记录。
         version_links = []
         for target_task in task_links:
+            target_version_data = dict(version_data, sg_task=target_task)
             if publish_tag_id == 1131:
-                version_data['code'] = version_data['code'].replace('.rigging.', '.rigging_low.')
-            version = sg.create('Version', dict(version_data, sg_task=target_task))
+                # 每个任务独立生成名称，避免低绑命名污染原任务或下一次循环。
+                name_parts = version_name.rsplit('.', 2)
+                name_parts[-2] = 'rigging_low' if target_task == rigging_low_task_link else tc.task_name
+                target_version_data['code'] = '.'.join(name_parts)
+            version = sg.create('Version', target_version_data)
             version_link = {'type': 'Version', 'id': version['id']}
             version_links.append(version_link)
             if target_task == task_link:

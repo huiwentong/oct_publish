@@ -4,6 +4,7 @@ import traceback
 
 from oct.pipeline.path_acs import old_get_path
 from oct.pipeline.task_context import TaskContext
+from publish_components.utils.qt_dialogs import message_dialog
 
 
 def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None):
@@ -22,6 +23,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
             entity_type='Asset', id=tc.entity.id,
         )
         mod_dir = os.path.join(asset_root, 'mod', tc.entity.code + '.mod.model')
+        camera_dir = os.path.join(asset_root, 'ldv', tc.entity.code + '.ldv.camera')
         if not has_camera(mod_dir):
             sg = tc.task.sg_client()
             camera_task = sg.find_one('Task', [
@@ -38,7 +40,17 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                 camera_dir = os.path.join(camera_root, tc.entity.code + '.ldv.camera')
                 camera_exists = has_camera(camera_dir)
             if not camera_exists:
-                return '当前资产 {} 尚未提交完整相机'.format(tc.entity.code)
+                msg = '当前资产 {} 尚未提交完整相机!!!'.format(tc.entity.code)
+                if parent_widget:
+                    result = message_dialog(
+                        '提示', msg, ['跳过检查', '停止提交'], parent=parent_widget)
+                    if result == '停止提交':
+                        return msg
+                    if logger:
+                        logger.warning('用户跳过了相机提交检查，版本号:{}'.format(
+                            process_data.get('version_num')))
+                else:
+                    return msg
 
     except Exception:
         return traceback.format_exc()

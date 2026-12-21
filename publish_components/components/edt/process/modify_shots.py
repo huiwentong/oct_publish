@@ -122,11 +122,11 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                 # logger.info(f"为 Shot {shot_name} 创建 editing 任务 (id={task_entity['id']})")
 
 
-        logger.info(f"开始禁用掉不在拆分表中的镜头")
-        for shot in tc.entity.shots:
-            if shot.code not in all_shots:
-                sg.update('Shot', shot.id, {'sg_status_list': 'omt'})
-                logger.info(f"禁用 Shot: {shot.code} (id={shot.id})")
+        # logger.info(f"开始禁用掉不在拆分表中的镜头")
+        # for shot in tc.entity.shots:
+        #     if shot.code not in all_shots:
+        #         sg.update('Shot', shot.id, {'sg_status_list': 'omt'})
+        #         logger.info(f"禁用 Shot: {shot.code} (id={shot.id})")
     except:
         print(traceback.format_exc())
         return traceback.format_exc()

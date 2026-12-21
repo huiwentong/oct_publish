@@ -59,6 +59,19 @@ class ModWidget(QtWidgets.QWidget):
         main_layout.addWidget(self.ma_widget)
         main_layout.addWidget(self.zb_widget)
 
+        self.zb_preview_widget = QtWidgets.QWidget()
+        self.zb_preview_widget.setStyleSheet(STYLESHEET)
+        zb_preview_layout = QtWidgets.QHBoxLayout(self.zb_preview_widget)
+        self.select_zb_preview_btn = QtWidgets.QPushButton("选择ZB预览")
+        self.zb_preview_line = QtWidgets.QLineEdit()
+        self.zb_preview_line.setReadOnly(True)
+        self.zb_preview_pick_btn = QtWidgets.QPushButton("<<")
+        zb_preview_layout.addWidget(self.select_zb_preview_btn)
+        zb_preview_layout.addWidget(self.zb_preview_line)
+        zb_preview_layout.addWidget(self.zb_preview_pick_btn)
+        main_layout.addWidget(self.zb_preview_widget)
+        self.set_zb_preview(self.input_form.get("zb_preview"))
+
         self.extra_files_widget = QtWidgets.QWidget()
         self.extra_files_widget.setStyleSheet(STYLESHEET)
         extra_files_layout = QtWidgets.QVBoxLayout(self.extra_files_widget)
@@ -87,6 +100,9 @@ class ModWidget(QtWidgets.QWidget):
         self.ma_pick_btn.clicked.connect(self.on_pick_current)
         self.select_ma_btn.clicked.connect(self.on_pick_workfile)
         self.select_zb_btn.clicked.connect(self.on_pick_zbfile)
+        self.zb_pick_btn.clicked.connect(self.on_pick_zbfile)
+        self.select_zb_preview_btn.clicked.connect(self.on_pick_zb_preview)
+        self.zb_preview_pick_btn.clicked.connect(self.on_pick_zb_preview)
         self.add_files_btn.clicked.connect(self.on_add_extra_files)
         self.add_folder_btn.clicked.connect(self.on_add_extra_folder)
         self.remove_files_btn.clicked.connect(self.on_remove_extra_files)
@@ -135,6 +151,18 @@ class ModWidget(QtWidgets.QWidget):
             self.zb_line.setText(l_files[0])
             self.input_form.update({"zb_file": l_files[0]})
 
+    def on_pick_zb_preview(self):
+        path, _ = QtWidgets.QFileDialog.getOpenFileName(
+            self, "选择ZB preview", self.zb_preview_line.text(),
+            "图片 (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp *.tga *.exr)"
+        )
+        if path:
+            self.set_zb_preview(path)
+
+    def set_zb_preview(self, path):
+        self.input_form["zb_preview"] = path or "None"
+        self.zb_preview_line.setText("" if path == "None" else path or "")
+
     def on_pick_workfile(self):
         pick_dialog = QtWidgets.QFileDialog()
         pick_dialog.setViewMode(QtWidgets.QFileDialog.Detail)
@@ -161,6 +189,7 @@ class CompInterface(InterFace):
         default_factory=lambda: {
             "ma_file": True,
             "zb_file": True,
+            "zb_preview": "None",
             "extra_files": True,
         }
     )
@@ -171,6 +200,12 @@ class CompInterface(InterFace):
 
     downstream_dcc_only:str | None = 'Maya'
 
+
+    def fill_submit_form(self):
+        # 旧版命令行提交没有预览图字段，基类要求表单值非空。
+        if self.input_form and not self.input_form.get("zb_preview"):
+            self.input_form["zb_preview"] = "None"
+        super().fill_submit_form()
 
     def gui_pre_interface(self):
         pass

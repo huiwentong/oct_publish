@@ -52,7 +52,10 @@ def main(submit_data:dict,process_data:dict,parent_widget=None,logger=None):
                 map_guide_curve[guide]=None
                 input_mesh=cmds.listConnections(guide+".inputMesh") or []
                 if input_mesh:
-                    override=cmds.listConnections(input_mesh[0]+".override") or []
+                    try:
+                        override = cmds.listConnections(input_mesh[0]+".override")
+                    except:
+                        override = []
                     if override:
                         connected_curve=override[0]
                         long_names=cmds.ls(connected_curve,long=True) or []

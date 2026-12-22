@@ -18,8 +18,6 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
             full_path = pm.PyNode(f).node().fullPath()
             if str(full_path).startswith("|Root_grp|Geo_grp|low"):
                 continue
-            if str(full_path).startswith("|Root_grp|Rig_grp|noTransform"):
-                continue
             bad_face.append(f)
         return bad_face
 

@@ -6,6 +6,7 @@
             <check type="maya_gen" name="version_up_going"/>
             <check type="gen" name="version_name"/>
             <check type="gen" name="check_selected_preview"/>
+            <check type="maya_shot" name="check_dailies_mov_range"/>
             <check type="gen" name="check_status"/>
             <check type="gen" name="check_publish_root"/>
         </check_group>

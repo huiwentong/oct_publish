@@ -100,6 +100,26 @@ def get_comment_by_ffprobe(mov_path):
     return ''
 
 
+def get_frame_range_tags_by_ffprobe(mov_path):
+    """
+    读拍屏工具写进 mov 的实际起止帧元数据 format.tags.start_frame / end_frame。
+    没有这两个键（旧 mov、非拍屏工具出的 mov）、值不是整数、或 ffprobe 失败时返回 None。
+
+    :return: (start_frame, end_frame) 或 None
+    """
+    cmd = ['ffprobe.exe', '-v', 'error', '-show_entries', 'format_tags=start_frame,end_frame',
+           '-of', 'json', mov_path]
+    try:
+        out = subprocess.check_output(cmd, stderr=subprocess.PIPE, startupinfo=_no_window)
+        tags = json.loads(out).get('format', {}).get('tags', {})
+        start, end = int(tags['start_frame']), int(tags['end_frame'])
+    except Exception:
+        return None
+    if end < start:
+        return None
+    return start, end
+
+
 def get_info_by_rvls(mov_path):
     rvls_exe = os.path.join(os.environ.get('RV_PATH'), 'rvls.exe').replace('\\', '/')
     if not os.path.isfile(rvls_exe):

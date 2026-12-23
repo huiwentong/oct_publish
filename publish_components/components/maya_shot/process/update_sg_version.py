@@ -99,12 +99,12 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
 
         elif process_data.get('publish_type') == 'Dailies':
             # Dailies 没有工程文件帧范围，入出帧由 check_dailies_mov_range 按预览算好：
-            # mov 元数据优先，没有就 101 起 + 帧数；两样都没有时为 None，不更新
+            # 固定 101 起 + 总帧数；取不到帧数时为 None，不更新
             if 'dailies_frame_range' not in process_data:
                 raise RuntimeError(u'process_data 里没有 dailies_frame_range，请确认 check_dailies_mov_range 已运行')
             dailies_range = process_data['dailies_frame_range']
             if not dailies_range:
-                logger.warning(u"预览 mov 没有起止帧元数据，也取不到帧数，不更新镜头入出帧：{0}".format(v_dir_preview))
+                logger.warning(u"取不到预览帧数，不更新镜头入出帧：{0}".format(v_dir_preview))
             else:
                 start_f, end_f = dailies_range['range']
                 source = dailies_range['source']

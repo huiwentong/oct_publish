@@ -88,9 +88,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
             shot_fields = {
                 'sg_cut_in': cut_in,
                 'sg_cut_out': cut_out,
-                # 'sg_ani_cut_in': 101,
-                # 'sg_ani_cut_out': 101+duration,
-                'sg_cut_duration': duration+1,
+                'sg_cut_duration': duration,
                 'sg_cut_order': order,
                 'sg_status_list': 'ip',
             }
@@ -104,6 +102,9 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                     'code': shot_name,
                     'project': project_entity,
                     'sg_sequence': seq,
+                    # 动画入出帧只在新建时给初始值，之后由 lay/blk/ani 提交时更新，剪辑不覆盖
+                    'sg_ani_cut_in': 101,
+                    'sg_ani_cut_out': 100+duration,
                     **shot_fields,
                 }
                 shot_entity  = sg.create('Shot', shot_data)

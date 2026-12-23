@@ -88,8 +88,8 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
             shot_fields = {
                 'sg_cut_in': cut_in,
                 'sg_cut_out': cut_out,
-                'sg_ani_cut_in': 101,
-                'sg_ani_cut_out': 101+duration,
+                # 'sg_ani_cut_in': 101,
+                # 'sg_ani_cut_out': 101+duration,
                 'sg_cut_duration': duration+1,
                 'sg_cut_order': order,
                 'sg_status_list': 'ip',

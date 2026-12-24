@@ -64,6 +64,31 @@ def main(submit_data:dict, process_data:dict, parent_widget=None, logger=None):
             if error_hierarchy_node_list:
                 return u"存在既有shape子节点又有transform子节点的层级:\n {} \n".format(
                     '; '.join(error_hierarchy_node_list))
+
+            # 检查 | 根节点下是否存在空 transform 组
+            root_nodes = pm.ls(assemblies=True) or []
+            empty_groups = [
+                n for n in root_nodes
+                if n.nodeType() == 'transform' and not pm.listRelatives(n, c=True)
+            ]
+            if empty_groups:
+                unhidden = []
+                for g in empty_groups:
+                    if g.hasAttr('hiddenInOutliner') and g.getAttr('hiddenInOutliner'):
+                        g.setAttr('hiddenInOutliner', False)
+                        unhidden.append(g.nodeName())
+                # 刷新所有已打开的大纲面板，使 hiddenInOutliner 的改动立即生效
+                for panel in pm.getPanel(typ="outlinerPanel"):
+                    editor = pm.outlinerPanel(panel, query=True, outlinerEditor=True)
+                    pm.outlinerEditor(editor, edit=True, refresh=True)
+                pm.select(empty_groups, r=True)
+                msg = u"| 根节点下存在空 transform 组，已选中：\n{}".format(
+                    '\n'.join(g.nodeName() for g in empty_groups))
+                if unhidden:
+                    msg += u"\n以下空组 HiddenInOutliner 为 True，已改为 False：\n{}".format(
+                        '\n'.join(unhidden))
+                return msg
+
             return None
 
         error_msg = utils.executeInMainThreadWithResult(check)

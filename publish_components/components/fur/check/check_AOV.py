@@ -44,7 +44,7 @@ def fix(submit_data:dict,process_data:dict,parent_widget=None,logger=None):
             for aov in aovs:
                 logger.warning(u"AUTO FIX: 清理 AOV {}".format(aov))
                 cmds.delete(aov)
-            utils.executeInMainThreadWithResult(repair)
+        utils.executeInMainThreadWithResult(repair)
 
     except Exception:
         return traceback.format_exc()

@@ -73,7 +73,17 @@ def main(submit_data:dict, process_data:dict, parent_widget=None, logger=None):
             d_version['sg_path_to_geometry'] = process_data.get("v_dir_ma_file") or process_data.get("v_dir_katana")
 
         sg = tc.task.sg_client()
-        v_info = sg.create('Version', d_version)
+        # 建版本之后的步骤（转码、上传、播放列表）失败重跑时，复用上次已建的版本，避免 SG 上出现同名重复版本。
+        # 同一窗口返回表单重新提交会残留旧的 sg_version，所以要核对版本名和任务。
+        v_info = None
+        if process_data.get('sg_version'):
+            v_info = sg.find_one('Version', [['id', 'is', process_data['sg_version']['id']],
+                                             ['code', 'is', version_name],
+                                             ['sg_task', 'is', sg_task_dict]])
+        if v_info:
+            logger.info("reuse sg version: {} {}".format(version_name, v_info['id']))
+        else:
+            v_info = sg.create('Version', d_version)
         # 下游关联组件使用本次创建的确切 ID，禁止用 latest 反查。
         process_data['sg_version'] = {'type': 'Version', 'id': v_info['id']}
 
@@ -87,7 +97,9 @@ def main(submit_data:dict, process_data:dict, parent_widget=None, logger=None):
                                    "-pix_fmt yuv420p -g 30 -vprofile high -bf 0 -crf 23 {}"
                                    "").format(v_dir_preview, convert_output)
                 logger.info("create sg mov cmd: {}".format(convert_command))
-                sp = subprocess.Popen(convert_command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                # 必须指定 stdin，否则会继承 Maya 的标准输入句柄，句柄失效时报 WinError 6
+                sp = subprocess.Popen(convert_command, stdin=subprocess.DEVNULL,
+                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                       universal_newlines=True)
                 stdout, stderr = sp.communicate()
                 print(stderr)

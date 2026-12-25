@@ -30,7 +30,8 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
 
         error_nodes = utils.executeInMainThreadWithResult(check)
         if error_nodes:
-            return "high 组下的模型使用了以下 Maya 材质，而非 Arnold 材质：\n{}".format("\n".join(error_nodes))
+            return "high 组下的模型使用了以下 Maya 材质，而非 Arnold 材质：\n{}".format(
+                "\n".join(str(node) for node in error_nodes))
 
     except Exception:
         return traceback.format_exc()

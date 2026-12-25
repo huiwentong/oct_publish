@@ -103,6 +103,12 @@ class CompInterface(InterFace):
 
     downstream_dcc_only: str | None = 'Maya'
 
+    def __post_init__(self):
+        # blk / ani / seq_lay 继承本接口，同样不允许 Submit
+        if self.submit_type == 'Submit':
+            raise RuntimeError('当前环节不允许 Submit，请使用 Dailies 或 Publish')
+        super().__post_init__()
+
     def gui_pre_interface(self):
         pass
 

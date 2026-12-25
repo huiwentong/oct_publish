@@ -6,13 +6,13 @@ ASB 拆分发布 —— mod 环节下 ASB 资产的 assembly 任务。
 再把每个子资产的导出任务提交到 Deadline 农场。
 
 迁移自老 publish_tool: depts/mk2/asb
-表单和 lay 一样只有一个工程文件输入，直接复用 lay 的界面。
+表单、发布标签和 Submit 限制沿用 asb_build。
 """
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from qtpy import QtWidgets
 
-from publish_components.components.lay.interface import CompInterface as LayInterface
+from publish_components.components.asb_build.interface import CompInterface as AsbBuildInterface
 from publish_components.utils.sg_helper import (
     MAYA_SCENE_TAG,
     UE_SCENE_TAG,
@@ -22,14 +22,7 @@ from publish_gui.ui.theme import Color
 
 
 @dataclass
-class CompInterface(LayInterface):
-
-    # 283=正式 282=测试
-    # 老 set_tags.py 里没有 asb 分支，下拉框保留 widget_file.ui 的预设项（测试/正式），
-    # 与同样没有专属标签的 cfx / dyn / efx 取值一致
-    tag_list: list = field(
-        default_factory=lambda: [283, 282]
-    )
+class CompInterface(AsbBuildInterface):
 
     def init_ui(self, parent: QtWidgets.QWidget) -> None:
         """复用工程文件表单，并显示与发布流程一致的 ASB 场景分类。"""

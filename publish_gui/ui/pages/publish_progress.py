@@ -100,7 +100,8 @@ class PublishProgressPage(QWidget):
 
 
         self._table = QTableWidget(1, 4)
-        self._table.itemClicked.connect(self._on_item_clicked)
+        # TODO(重试保护): 各步骤支持安全重跑后恢复
+        # self._table.itemClicked.connect(self._on_item_clicked)
         self._table.setHorizontalHeaderLabels(["Check", "Result"])
         self._table.horizontalHeader().setStretchLastSection(False)
         self._table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
@@ -213,7 +214,15 @@ class PublishProgressPage(QWidget):
 
     def on_all_components_finnal(self):
         print('all finnal')
-        self._process_btn.setEnabled(True)
+        # TODO(重试保护): 失败的步骤会从头重跑，重复创建 SG 版本、重复提交 Deadline 任务，暂不允许重试。
+        # 各步骤支持安全重跑后，恢复下面这行，并去掉失败时隐藏 Publish 按钮的处理
+        # self._process_btn.setEnabled(True)
+        if self._progress_val < 100:
+            self._icon_label.setStyleSheet(f"color: {Color.DANGER}; font-size: 48pt;")
+            self._icon_label.setText("\u2716")
+            self._title.setText("Publish Failed")
+            self._stage_label.setText("发布失败，请处理报错后关闭窗口，重新打开工程文件再发布")
+            self._process_btn.setVisible(False)
 
 
     def on_component_finished(self, comp, row, usetime):
@@ -260,21 +269,18 @@ class PublishProgressPage(QWidget):
         item_desc.setForeground(QColor(COLOR_MAP['process']))
         item_status.setText('processing...')
 
-    def _on_item_clicked(self, item: QTableWidgetItem):
-        row = item.row()
-        main_item = self._table.item(row,0)
-        if not main_item:
-            return
-        comp:Component = main_item.data(Qt.ItemDataRole.UserRole)
-        if comp:
-            temp_status = comp.status
-            comp.gui_reload()
-            comp.run()
-            comp.status = temp_status
-
-
-
-
+    # TODO(重试保护): 各步骤支持安全重跑后恢复
+    # def _on_item_clicked(self, item: QTableWidgetItem):
+    #     row = item.row()
+    #     main_item = self._table.item(row,0)
+    #     if not main_item:
+    #         return
+    #     comp:Component = main_item.data(Qt.ItemDataRole.UserRole)
+    #     if comp:
+    #         temp_status = comp.status
+    #         comp.gui_reload()
+    #         comp.run()
+    #         comp.status = temp_status
 
     def _fill(self, cli: PublishCli):
 

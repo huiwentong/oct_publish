@@ -13,7 +13,8 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
         preview_paths = process_data.get('preview_paths') or []
         if preview_paths:
             if len(preview_paths) != 1 or not str(preview_paths[0]).lower().endswith('.mov'):
-                return u'场次预览只接受一个 mov 文件'
+                return u'场次预览只接受一个 mov 文件，当前选了 {0} 个:\n{1}'.format(
+                    len(preview_paths), '\n'.join(str(p) for p in preview_paths))
             if not os.path.isfile(preview_paths[0]):
                 return u'找不到预览文件: {0}'.format(preview_paths[0])
         elif process_data.get('publish_type') == 'Dailies':

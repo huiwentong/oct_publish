@@ -108,7 +108,9 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
             s_v_name = version_name.replace(tc.entity.code, shot_name)
             s_v_dir = f'i:/projects/{tc.project.code}/shot/{tc.entity.code}/{shot_name}/edt/{s_v_name}'
             s_v_preview = s_v_dir + f'/preview/{s_v_name}.mov'
+            s_v_wav = s_v_dir + f'/wav/{s_v_name}.wav'
             source_preview = f"P:/MK2/20_Publish/{tc.entity.code}/{date_str}_tool_pub/shot/{shot_name}.mov"
+            source_wav = f"P:/MK2/20_Publish/{tc.entity.code}/{date_str}_tool_pub/wav/{shot_name}.wav"
 
             if not os.path.exists(s_v_dir):
                 make_dirs(s_v_dir)
@@ -119,6 +121,7 @@ def main(submit_data: dict, process_data: dict, parent_widget=None, logger=None)
                 make_dirs(s_v_dir+'/preview')
 
             shutil.copy(source_preview, s_v_preview)
+            shutil.copy(source_wav, s_v_wav)
             lock_path(s_v_dir, True)
 
 

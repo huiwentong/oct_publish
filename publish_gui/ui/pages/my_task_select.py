@@ -8,7 +8,7 @@ from qtpy.QtWidgets import (
 from qtpy.QtCore import Qt, Signal, QSize # type: ignore
 from publish_gui.ui.theme import Color, font_header
 from publish_core.database.entity import get_my_project_tasks, SGEntity
-from publish_gui.ui.pages.task_select import TaskItemWidget as MyTaskItemWidget
+from publish_gui.ui.pages.task_select import TaskItemWidget as MyTaskItemWidget, TaskThumbnailPopup
 
 
 
@@ -51,6 +51,7 @@ class MyTaskSelectPage(QWidget):
         outer.addSpacing(8)
 
         self._list = QListWidget()
+        self._thumbnail = TaskThumbnailPopup(self._list)
         self._list.setStyleSheet(
             f"QListWidget {{"
             f"  background-color: {Color.BG_LIGHT};"
@@ -115,7 +116,7 @@ class MyTaskSelectPage(QWidget):
             if task['content'] in ('model_low', 'rigging_low'):
                 continue
             item = QListWidgetItem()
-            widget = MyTaskItemWidget(task)
+            widget = MyTaskItemWidget(task, popup=self._thumbnail)
             item.setSizeHint(QSize(0, 52))
             self._list.addItem(item)
             self._list.setItemWidget(item, widget)

@@ -217,15 +217,30 @@ def get_pro_entities(pro_entity: SGEntity) -> dict[str, list]:
     return result
 
 
+def _find_tasks_for_list(filters: list) -> list:
+    """Show unpublished tasks first, then most recently updated versions."""
+    version_updated = "sg_last_version.Version.updated_at"
+    tasks = FastSg().client.find(
+        "Task",
+        filters,
+        ["id", "content", "sg_status_list", "task_assignees", "step",
+         "sg_last_version", version_updated, "entity", "image"],
+    )
+
+    def sort_key(task):
+        if not task["sg_last_version"]:
+            return (2, None)
+        updated = task.get(version_updated)
+        return (1, updated) if updated is not None else (0, None)
+
+    return sorted(tasks, key=sort_key, reverse=True)
+
+
 def get_entity_tasks(sg_entity: SGEntity) -> list:
     """Fetch all Tasks linked to a given entity."""
-    sg = FastSg().client
-    raw_list = sg.find(
-        "Task",
-        [["entity", "is", {"type": sg_entity.type, "id": sg_entity.id}]],
-        ["id", "content", "sg_status_list", "task_assignees", "step", "sg_last_version", "entity"],
+    return _find_tasks_for_list(
+        [["entity", "is", {"type": sg_entity.type, "id": sg_entity.id}]]
     )
-    return raw_list
 
 
 def get_my_tasks() -> list:
@@ -242,17 +257,14 @@ def get_my_tasks() -> list:
 
 def get_my_project_tasks(project: SGEntity) -> list:
     """Fetch tasks assigned to current user within a specific project."""
-    sg = FastSg().client
     user = get_user()
-    raw_list = sg.find(
-        "Task",
+    return _find_tasks_for_list(
         [
             ["task_assignees", "is", user.tiny_raw()],
             ["project", "is", project.tiny_raw()],
-        ],
-        ["id", "content", "sg_status_list", "task_assignees", "step", "sg_last_version", "entity"],
+        ]
     )
-    return raw_list
+
 
 def get_history_version(task: SGEntity) -> list:
     sg = FastSg().client
